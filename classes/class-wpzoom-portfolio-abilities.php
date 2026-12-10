@@ -435,6 +435,8 @@ class WPZOOM_Portfolio_Abilities {
 		$ids      = array();
 		$created  = array();
 		$missing  = array();
+		$to_make  = array();
+		// First resolve every category, so nothing is created when the call is going to be refused.
 		foreach ( isset( $input['categories'] ) ? (array) $input['categories'] : array() as $ref ) {
 			$term = self::find_category( $ref );
 			if ( $term ) {
@@ -449,21 +451,25 @@ class WPZOOM_Portfolio_Abilities {
 				$missing[] = $name;
 				continue;
 			}
-			if ( ! current_user_can( $taxonomy->cap->manage_terms ) || ! current_user_can( $taxonomy->cap->edit_terms ) ) {
-				return new WP_Error( 'wpzoom_portfolio_cannot_create', sprintf( /* translators: %s: category name */ __( 'Category "%s" does not exist and you are not allowed to create categories.', 'wpzoom-portfolio' ), $name ), array( 'status' => 403 ) );
-			}
-			$new = wp_insert_term( $name, self::TAXONOMY );
-			if ( is_wp_error( $new ) ) {
-				return $new;
-			}
-			$ids[]     = (int) $new['term_id'];
-			$created[] = $name;
+			$to_make[] = $name;
 		}
 		if ( $missing ) {
 			return new WP_Error(
 				'wpzoom_portfolio_no_category',
 				sprintf( /* translators: %s: category names, comma-separated */ __( 'These categories do not exist: %s. Send create_missing true to create them, or use wpzoom-portfolio/list-categories.', 'wpzoom-portfolio' ), implode( ', ', $missing ) )
 			);
+		}
+		if ( $to_make && ( ! current_user_can( $taxonomy->cap->manage_terms ) || ! current_user_can( $taxonomy->cap->edit_terms ) ) ) {
+			return new WP_Error( 'wpzoom_portfolio_cannot_create', sprintf( /* translators: %s: category names, comma-separated */ __( 'These categories do not exist and you are not allowed to create categories: %s.', 'wpzoom-portfolio' ), implode( ', ', $to_make ) ), array( 'status' => 403 ) );
+		}
+		// Then create the new ones.
+		foreach ( array_unique( $to_make ) as $name ) {
+			$new = wp_insert_term( $name, self::TAXONOMY );
+			if ( is_wp_error( $new ) ) {
+				return $new;
+			}
+			$ids[]     = (int) $new['term_id'];
+			$created[] = $name;
 		}
 		if ( ! $ids ) {
 			return new WP_Error( 'wpzoom_portfolio_no_category', __( 'Send at least one category.', 'wpzoom-portfolio' ) );
