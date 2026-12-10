@@ -36,6 +36,11 @@ define( 'WPZOOM_PORTFOLIO_PLUGIN_DIR', dirname( WPZOOM_PORTFOLIO_PLUGIN_BASE ) )
 define( 'WPZOOM_PORTFOLIO_PATH', plugin_dir_path( WPZOOM_PORTFOLIO__FILE__ ) );
 define( 'WPZOOM_PORTFOLIO_URL', plugin_dir_url( WPZOOM_PORTFOLIO__FILE__ ) );
 
+// AI: the shared WPZOOM AI Connect installer, the Settings > AI tab and the plugin's abilities (WordPress 6.9+).
+require_once WPZOOM_PORTFOLIO_PATH . 'classes/class-wpzoom-ai-connect-installer.php';
+require_once WPZOOM_PORTFOLIO_PATH . 'classes/class-wpzoom-portfolio-ai.php';
+require_once WPZOOM_PORTFOLIO_PATH . 'classes/class-wpzoom-portfolio-abilities.php';
+
 // Instance the plugin
 $wpzoom_blocks = new WPZOOM_Blocks();
 
