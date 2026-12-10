@@ -106,6 +106,10 @@ Full control over colors - customize overlay colors, text colors, and hover effe
 
 Get priority support from our team when you need help with your portfolio.
 
+= Works with AI =
+
+Connect Claude, ChatGPT or another AI assistant to your site with the free [WPZOOM AI Connect](https://wordpress.org/plugins/wpzoom-ai-connect/) plugin, then ask it to add a new project with your photos, or to list your drafts and sort projects into categories. WPZOOM Portfolio registers its own abilities, so any MCP connector that supports the WordPress Abilities API can use them.
+
 **Love WPZOOM Portfolio?** Help other WordPress users discover this plugin by [leaving a 5-star review](https://wordpress.org/support/plugin/wpzoom-portfolio/reviews/#new-post).
 
 ### Recommended Themes
@@ -172,6 +176,9 @@ Yes! View the full [Plugin Documentation](https://www.wpzoom.com/documentation/w
 
 
 == Changelog ==
+
+= Unreleased =
+* New: "AI" tab in Settings with example prompts and one-click setup of WPZOOM AI Connect
 
 = 1.4.38 =
 * New: on the Portfolio items list, a tip shows how to add portfolio items by chatting with Claude or ChatGPT through the free WPZOOM AI Connect plugin, with one button to install, activate or open it. Hide it once and it stays hidden for you. Shown on WordPress 6.9 and newer
