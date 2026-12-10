@@ -54,6 +54,9 @@ class WPZOOM_Portfolio_AI {
 			'error_install'     => __( 'You are not allowed to install plugins on this site.', 'wpzoom-portfolio' ),
 			'error_activate'    => __( 'You are not allowed to activate plugins on this site.', 'wpzoom-portfolio' ),
 			'error_files'       => __( 'WordPress could not write the plugin files here.', 'wpzoom-portfolio' ),
+			'works_with'        => __( 'Works with', 'wpzoom-portfolio' ),
+			'learn_more'        => __( 'Learn more about AI Connect', 'wpzoom-portfolio' ),
+			'unsupported'       => __( 'AI features need WordPress 6.9 or newer.', 'wpzoom-portfolio' ),
 		);
 	}
 
@@ -101,7 +104,7 @@ class WPZOOM_Portfolio_AI {
 			'sections'     => array(
 				array(
 					'id'       => 'wpzoom_section_ai',
-					'title'    => __( 'Manage your portfolio with AI', 'wpzoom-portfolio' ),
+					'title'    => '', // The card has the heading.
 					'page'     => self::GROUP,
 					'callback' => array( __CLASS__, 'section_cb' ),
 					'fields'   => array(
@@ -118,48 +121,34 @@ class WPZOOM_Portfolio_AI {
 						),
 					),
 				),
-				// No title and no fields: only the "Learn more" link, under the switch.
-				array(
-					'id'       => 'wpzoom_section_ai_more',
-					'title'    => '',
-					'page'     => self::GROUP,
-					'callback' => array( __CLASS__, 'section_more_cb' ),
-				),
 			),
 		);
 		return $settings;
 	}
 
-	/** Intro, example prompts and the AI Connect button. */
+	/**
+	 * The AI card: AI Connect mark, intro, example prompts as chat messages, the AI Connect button.
+	 *
+	 * @param array $args Section arguments.
+	 */
 	public static function section_cb( $args ) {
-		$prompts = array(
-			__( 'Add a portfolio project called Riverside House with this photo, in the Architecture category.', 'wpzoom-portfolio' ),
-			__( 'Which of my portfolio projects are still drafts? List them with their categories.', 'wpzoom-portfolio' ),
-			__( 'Move the Riverside House and Lakeside Cabin projects into a new Residential category.', 'wpzoom-portfolio' ),
+		if ( ! class_exists( 'WPZOOM_AI_Connect_Installer' ) ) {
+			return;
+		}
+		echo '<span id="' . esc_attr( $args['id'] ) . '"></span>';
+		WPZOOM_AI_Connect_Installer::card(
+			array(
+				'source'  => self::SOURCE,
+				'title'   => __( 'Manage your portfolio with AI', 'wpzoom-portfolio' ),
+				'text'    => __( 'Connect Claude or ChatGPT to this site with the free WPZOOM AI Connect plugin, then ask in plain words. It asks you before it changes anything.', 'wpzoom-portfolio' ),
+				'prompts' => array(
+					__( 'Add a portfolio project called Riverside House with this photo, in the Architecture category.', 'wpzoom-portfolio' ),
+					__( 'Which of my portfolio projects are still drafts? List them with their categories.', 'wpzoom-portfolio' ),
+					__( 'Move the Riverside House and Lakeside Cabin projects into a new Residential category.', 'wpzoom-portfolio' ),
+				),
+				'labels'  => self::labels(),
+			)
 		);
-		?>
-		<p id="<?php echo esc_attr( $args['id'] ); ?>"><?php esc_html_e( 'Connect Claude or ChatGPT to this site with the free WPZOOM AI Connect plugin, then ask in plain words. It asks you before it changes anything.', 'wpzoom-portfolio' ); ?></p>
-		<p><strong><?php esc_html_e( 'Try asking:', 'wpzoom-portfolio' ); ?></strong></p>
-		<ul class="wpzoom-portfolio-ai-prompts">
-			<?php foreach ( $prompts as $prompt ) : ?>
-				<li><?php echo esc_html( $prompt ); ?></li>
-			<?php endforeach; ?>
-		</ul>
-		<?php if ( ! self::supported() ) : ?>
-			<p class="wpzoom-portfolio-ai-unsupported"><?php esc_html_e( 'AI features need WordPress 6.9 or newer.', 'wpzoom-portfolio' ); ?></p>
-		<?php else : ?>
-			<p class="wpzoom-portfolio-ai-action"><?php self::button(); ?></p>
-		<?php endif; ?>
-		<?php
-	}
-
-	/** The "Learn more" link under the switch. */
-	public static function section_more_cb() {
-		?>
-		<p class="wpzoom-portfolio-ai-learn-more">
-			<a href="https://www.wpzoom.com/plugins/ai-connect/" target="_blank" rel="noopener"><?php esc_html_e( 'Learn more about WPZOOM AI Connect', 'wpzoom-portfolio' ); ?></a>
-		</p>
-		<?php
 	}
 
 	/** A few lines of CSS for the AI tab, on the Settings screen only. */
@@ -169,8 +158,7 @@ class WPZOOM_Portfolio_AI {
 		}
 		wp_add_inline_style(
 			'wpzoom-portfolio-admin-style',
-			'.wpzoom-portfolio-ai-prompts{list-style:disc;margin:0 0 16px 20px}.wpzoom-portfolio-ai-prompts li{margin-bottom:6px}'
-			. '.wpzoom-portfolio-ai-action .wpzoom-aic-status{margin-left:10px}.wpzoom-portfolio-ai-action .wpzoom-aic-status.is-error{color:#d63638}'
+			'#' . self::TAB . ' .wpzoom-aic-card{margin-top:0}'
 		);
 	}
 }
