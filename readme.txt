@@ -175,6 +175,17 @@ Yes! View the full [Plugin Documentation](https://www.wpzoom.com/documentation/w
 6. Portfolio Block
 
 
+== Credits ==
+
+Photos in the editor's Video section, CC0, from the WordPress Photo Directory:
+
+* https://wordpress.org/photos/photo/6267b3176a/
+* https://wordpress.org/photos/photo/57365a60d0/
+* https://wordpress.org/photos/photo/495679b102/
+* https://wordpress.org/photos/photo/2361fd426c/
+* https://wordpress.org/photos/photo/92363e3268/
+* https://wordpress.org/photos/photo/2226a15dce/
+
 == Changelog ==
 
 = 1.4.40 =

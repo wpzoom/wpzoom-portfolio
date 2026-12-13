@@ -39,13 +39,13 @@ class WPZOOM_Portfolio_Metaboxes_Upsell {
 		return array(
 			'lightbox' => array(
 				'title' => __( 'Lightbox video', 'wpzoom-portfolio' ),
-				'short' => __( 'Opens on click', 'wpzoom-portfolio' ),
-				'text'  => __( 'Play a video when visitors click this item. Use YouTube, Vimeo, your own files, or let us host it: 5 videos are included.', 'wpzoom-portfolio' ),
+				'short' => __( 'Play the full film on click', 'wpzoom-portfolio' ),
+				'text'  => __( 'Visitors watch your film without leaving your portfolio. Use YouTube, Vimeo or your own files, or let us host it without ads or logos: 5 videos are included.', 'wpzoom-portfolio' ),
 			),
 			'hover'    => array(
 				'title' => __( 'Hover video', 'wpzoom-portfolio' ),
-				'short' => __( 'Plays on mouse over', 'wpzoom-portfolio' ),
-				'text'  => __( 'Play a short clip in your portfolio while the mouse is over this item.', 'wpzoom-portfolio' ),
+				'short' => __( 'Show a few seconds on mouse over', 'wpzoom-portfolio' ),
+				'text'  => __( 'Your thumbnails come alive. A few seconds of the film play when the mouse is over it, before anyone clicks.', 'wpzoom-portfolio' ),
 			),
 		);
 	}
@@ -69,6 +69,7 @@ class WPZOOM_Portfolio_Metaboxes_Upsell {
 				'action'  => self::ACTION,
 				'nonce'   => wp_create_nonce( self::ACTION ),
 				'videos'  => self::videos(),
+				'images'  => WPZOOM_PORTFOLIO_URL . 'assets/admin/images/video-preview/',
 				'url'     => self::pro_url( 'video-panel-free' ),
 				'labels'  => array(
 					'panel'  => __( 'Video', 'wpzoom-portfolio' ),
