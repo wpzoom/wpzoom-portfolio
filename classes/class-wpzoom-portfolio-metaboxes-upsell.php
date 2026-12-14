@@ -48,8 +48,8 @@ class WPZOOM_Portfolio_Metaboxes_Upsell {
 				'text'  => __( 'Your thumbnails come alive. A few seconds of the film play when the mouse is over it, before anyone clicks.', 'wpzoom-portfolio' ),
 			),
 			'hosting'  => array(
-				'title'    => __( 'Video hosting', 'wpzoom-portfolio' ),
-				'short'    => __( '5 videos included, no ads or logos', 'wpzoom-portfolio' ),
+				'title'    => __( 'WPZOOM Video Hosting', 'wpzoom-portfolio' ),
+				'short'    => __( '5 videos included, no ads', 'wpzoom-portfolio' ),
 				'text'     => __( 'Upload your films in WordPress. We host and stream them for you.', 'wpzoom-portfolio' ),
 				'features' => array(
 					__( 'No ads, logos or suggested videos', 'wpzoom-portfolio' ),

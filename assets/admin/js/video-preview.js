@@ -157,15 +157,14 @@
 				function out() {
 					playing[ 1 ]( '' );
 				}
-				return el( 'button', { key: name, type: 'button', className: 'wpzp-row' + ( name === playing[ 0 ] ? ' is-over' : '' ), 'aria-haspopup': 'dialog', onMouseEnter: over, onMouseLeave: out, onFocus: over, onBlur: out, onClick: function () {
+				return el( 'button', { key: name, type: 'button', className: 'wpzp-row is-' + name + ( name === playing[ 0 ] ? ' is-over' : '' ), 'aria-haspopup': 'dialog', onMouseEnter: over, onMouseLeave: out, onFocus: over, onBlur: out, onClick: function () {
 					out();
 					open[ 1 ]( name );
 				} },
-					still( { lightbox: 'boxing', hover: 'road', hosting: 'dance' }[ name ] ),
+					'hosting' === name ? logo() : still( 'lightbox' === name ? 'boxing' : 'road' ),
 					'hover' === name && el( Clip, { playing: name === playing[ 0 ] } ),
 					el( 'span', { className: 'wpzp-row__text' }, el( 'strong', null, cfg.videos[ name ].title ), el( 'span', null, cfg.videos[ name ].short ) ),
-					'lightbox' === name && icon( PLAY, true ),
-					'hosting' === name && logo()
+					'lightbox' === name && icon( PLAY, true )
 				);
 			} ) ),
 			el( Button, { className: 'wpzp-hide', variant: 'link', onClick: function () {
