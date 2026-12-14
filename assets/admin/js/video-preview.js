@@ -35,6 +35,7 @@
 	var el = wp.element.createElement;
 	var useState = wp.element.useState;
 	var useEffect = wp.element.useEffect;
+	var useRef = wp.element.useRef;
 	var Button = wp.components.Button;
 	// In wp.editor since WordPress 6.6.
 	var Panel = ( wp.editor && wp.editor.PluginDocumentSettingPanel ) || ( wp.editPost && wp.editPost.PluginDocumentSettingPanel );
@@ -52,15 +53,38 @@
 		return el( 'svg', { viewBox: '0 0 24 24', fill: filled ? 'currentColor' : 'none', stroke: filled ? 'none' : 'currentColor', strokeWidth: 1.8, 'aria-hidden': true }, el( 'path', { d: d } ) );
 	}
 
+	/** The same picture as the road still, driving. Plays while `playing`, always from the start. */
+	function Clip( props ) {
+		var video = useRef( null );
+		useEffect( function () {
+			var v = video.current;
+			if ( ! props.playing ) {
+				v.pause();
+				return;
+			}
+			if ( window.matchMedia( '(prefers-reduced-motion: reduce)' ).matches ) {
+				return;
+			}
+			v.muted = true;
+			v.currentTime = 0;
+			var started = v.play();
+			if ( started && started.catch ) {
+				started.catch( function () {} ); // the still stays
+			}
+		}, [ props.playing ] );
+		return el( 'video', { ref: video, className: 'wpzp-clip', src: cfg.images + 'road.mp4', muted: true, loop: true, playsInline: true, preload: 'none', tabIndex: -1, 'aria-hidden': true } );
+	}
+
 	var PLAY = 'M8 5.5v13l10.5-6.5z';
 
-	/** A portfolio of six films. The pointer goes to the boxers: their film opens, or plays in its thumbnail. */
+	/** A portfolio of six films. The pointer goes to the second one: it opens, or plays in its thumbnail. */
 	function Picture( props ) {
+		var hover = 'hover' === props.video;
 		return el( 'div', { className: 'wpzp-screen is-' + props.video, 'aria-hidden': true },
-			el( 'div', { className: 'wpzp-grid' }, [ 'road', 'boxing', 'dance', 'concert', 'walk', 'fog' ].map( function ( name ) {
-				return el( 'div', { key: name, className: 'wpzp-tile' + ( 'boxing' === name ? ' is-hot' : '' ) }, still( name ) );
+			el( 'div', { className: 'wpzp-grid' }, [ hover ? 'boxing' : 'road', hover ? 'road' : 'boxing', 'dance', 'concert', 'walk', 'fog' ].map( function ( name, i ) {
+				return el( 'div', { key: name, className: 'wpzp-tile' + ( 1 === i ? ' is-hot' : '' ) }, still( name ), hover && 1 === i && el( Clip, { playing: true } ) );
 			} ) ),
-			'lightbox' === props.video && el( 'div', { className: 'wpzp-player' },
+			! hover && el( 'div', { className: 'wpzp-player' },
 				el( 'div', { className: 'wpzp-film' }, still( 'boxing' ) ),
 				el( 'div', { className: 'wpzp-controls' },
 					icon( PLAY, true ),
@@ -81,6 +105,7 @@
 	function VideoPreview() {
 		var open = useState( '' );
 		var hidden = useState( false );
+		var playing = useState( '' ); // the row the mouse is over
 		var video = cfg.videos[ open[ 0 ] ];
 
 		// Open the first time, then as each person leaves it.
@@ -109,10 +134,18 @@
 
 		return el( Panel, { name: NAME, title: title, className: 'wpzp-panel' },
 			el( 'div', { className: 'wpzp-rows' }, Object.keys( cfg.videos ).map( function ( name ) {
-				return el( 'button', { key: name, type: 'button', className: 'wpzp-row', 'aria-haspopup': 'dialog', onClick: function () {
+				function over() {
+					playing[ 1 ]( name );
+				}
+				function out() {
+					playing[ 1 ]( '' );
+				}
+				return el( 'button', { key: name, type: 'button', className: 'wpzp-row' + ( name === playing[ 0 ] ? ' is-over' : '' ), 'aria-haspopup': 'dialog', onMouseEnter: over, onMouseLeave: out, onFocus: over, onBlur: out, onClick: function () {
+					out();
 					open[ 1 ]( name );
 				} },
 					still( 'lightbox' === name ? 'boxing' : 'road' ),
+					'hover' === name && el( Clip, { playing: name === playing[ 0 ] } ),
 					el( 'span', { className: 'wpzp-row__text' }, el( 'strong', null, cfg.videos[ name ].title ), el( 'span', null, cfg.videos[ name ].short ) ),
 					'lightbox' === name && icon( PLAY, true )
 				);

@@ -177,7 +177,7 @@ Yes! View the full [Plugin Documentation](https://www.wpzoom.com/documentation/w
 
 == Credits ==
 
-Photos in the editor's Video section, CC0, from the WordPress Photo Directory:
+Photos in the editor's Video section, CC0, from the WordPress Photo Directory (road.mp4 was made from the second one):
 
 * https://wordpress.org/photos/photo/6267b3176a/
 * https://wordpress.org/photos/photo/57365a60d0/

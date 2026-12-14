@@ -65,12 +65,23 @@
 	background: linear-gradient(transparent 25%, rgba(0, 0, 0, 0.8));
 }
 
-.wpzp-row .wpzp-still {
-	transition: transform 0.6s ease-out;
+/* The hover video plays when the mouse is over its row, as it would in a portfolio. */
+.wpzp-clip {
+	position: absolute;
+	inset: 0;
+	display: block;
+	width: 100%;
+	height: 100%;
+	object-fit: cover;
 }
 
-.wpzp-row:hover .wpzp-still {
-	transform: scale(1.06);
+.wpzp-row .wpzp-clip {
+	opacity: 0;
+	transition: opacity 0.2s;
+}
+
+.wpzp-row.is-over .wpzp-clip {
+	opacity: 1;
 }
 
 .wpzp-row:focus-visible {
@@ -169,8 +180,8 @@
 	filter: brightness(0.55);
 }
 
-.wpzp-screen.is-hover .is-hot .wpzp-still {
-	filter: none;
+.wpzp-screen.is-hover .wpzp-clip {
+	object-position: 30% 50%;
 	animation-name: wpzp-hot;
 }
 
@@ -255,10 +266,9 @@
 }
 
 @keyframes wpzp-hot {
-	0%, 20% { filter: brightness(0.55); transform: scale(1); }
-	26% { filter: brightness(1); transform: scale(1); }
-	90% { filter: brightness(1); transform: scale(1.22); }
-	96%, 100% { filter: brightness(0.55); transform: scale(1); }
+	0%, 20% { opacity: 0; }
+	24%, 92% { opacity: 1; }
+	97%, 100% { opacity: 0; }
 }
 
 @keyframes wpzp-time {
@@ -297,8 +307,12 @@
 		animation: none !important;
 	}
 
-	.wpzp-row .wpzp-still {
-		transition: none;
+	.wpzp-clip {
+		display: none;
+	}
+
+	.wpzp-screen.is-hover .is-hot .wpzp-still {
+		filter: none;
 	}
 }
 
