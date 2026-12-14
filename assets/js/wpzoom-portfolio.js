@@ -327,9 +327,7 @@
 								var show = 'all' == category_id ? $this.find( '[data-category]' ) : $this.find( '.wpzoom-blocks_portfolio-block_category-' + category_id + '' );
 
 								if( show.length >= totalPosts ) {
-									btnLoadMore.animate({height: 'hide', opacity: 'hide'}, 'slow', function () {
-										btnLoadMore.remove();
-									});
+									btnLoadMore.remove();
 								}
 	
 								btnLoadMore.html( btnLoadMoreText );

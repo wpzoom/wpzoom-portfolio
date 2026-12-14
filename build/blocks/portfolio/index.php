@@ -523,6 +523,15 @@ class WPZOOM_Blocks_Portfolio {
 			$layout_class .= ' hover-spotlight';
 		}
 
+		// Colors left empty, as in new blocks: the text color of the site in place of the green.
+		$is_neutral = false;
+		foreach ( array( 'primaryColor', 'secondaryColor', 'filterActiveColor' ) as $color_key ) {
+			$is_neutral = $is_neutral || ( isset( $attr[ $color_key ] ) && '' === $attr[ $color_key ] );
+		}
+		if ( $is_neutral ) {
+			$layout_class .= ' neutral-colors';
+		}
+
 		// Where the title is on the item. The style's own place (the center, or the bottom left with Spotlight) needs no class.
 		$title_position = isset( $attr['overlayTitlePosition'] ) ? $attr['overlayTitlePosition'] : '';
 		if (
@@ -688,7 +697,8 @@ class WPZOOM_Blocks_Portfolio {
 		
 		$general_style = '.wpzoom-blocks_portfolio-block.' . $class_unique . ' {' . $general_css . '}';
 		
-		if( isset( $attr['textColor'] ) ) {
+		// '#000' is the attribute's default, not a choice, so it must not hide the text color of the site.
+		if( isset( $attr['textColor'] ) && ! ( $is_neutral && '#000' === $attr['textColor'] ) ) {
 			$general_style .= '.wpzoom-blocks_portfolio-block.' . $class_unique . ' { color:' . self::sanitize_css_value( $attr['textColor'] ) . '}';
 		}
 
@@ -703,21 +713,24 @@ class WPZOOM_Blocks_Portfolio {
 			$filter_color_hover = '.wpzoom-blocks_portfolio-block.' . $class_unique . ' .wpzoom-blocks_portfolio-block_filter ul li a:hover,
 				.wpzoom-blocks_portfolio-block.' . $class_unique . ' .wpzoom-blocks_portfolio-block_filter ul li.current-cat a:hover,
 				.wpzoom-blocks_portfolio-.' . $class_unique . '.layout-list .wpzoom-blocks_portfolio-block_items-list .wpzoom-blocks_portfolio-block_item .wpzoom-blocks_portfolio-block_item-title a:hover {
-					color:' . self::sanitize_css_value( $attr['primaryColor'] ) . ';
+					color:' . ( '' === $attr['primaryColor'] ? 'inherit' : self::sanitize_css_value( $attr['primaryColor'] ) ) . ';
 				}';
 		}
 
 		//Set filter active color
 		if( isset( $attr['filterActiveColor'] ) ) {
-			$filter_color_active = '.wpzoom-blocks_portfolio-block.' . $class_unique . ' .wpzoom-blocks_portfolio-block_filter ul li.current-cat a { color:' . self::sanitize_css_value( $attr['filterActiveColor'] ) . '; }';
+			$filter_color_active = '.wpzoom-blocks_portfolio-block.' . $class_unique . ' .wpzoom-blocks_portfolio-block_filter ul li.current-cat a { color:' . ( '' === $attr['filterActiveColor'] ? 'inherit' : self::sanitize_css_value( $attr['filterActiveColor'] ) ) . '; }';
 		}
 
 		//Set filter default color
 		if( isset( $attr['secondaryColor'] ) ) {
 			$filter_color = '.wpzoom-blocks_portfolio-block.' . $class_unique . ' .wpzoom-blocks_portfolio-block_filter ul li a,
 			.wpzoom-blocks_portfolio-block.' . $class_unique . '.layout-list .wpzoom-blocks_portfolio-block_items-list .wpzoom-blocks_portfolio-block_item .wpzoom-blocks_portfolio-block_item-title a {
-				color:' . self::sanitize_css_value( $attr['secondaryColor'] ) . ';
+				color:' . ( '' === $attr['secondaryColor'] ? 'inherit' : self::sanitize_css_value( $attr['secondaryColor'] ) ) . ';
 			}';
+			if ( '' === $attr['secondaryColor'] ) {
+				$filter_color .= '.wpzoom-blocks_portfolio-block.' . $class_unique . ' .wpzoom-blocks_portfolio-block_filter ul li a { color:color-mix(in srgb, currentColor 62%, transparent); }';
+			}
 		}
 
 		//Set filter alignment
@@ -955,7 +968,7 @@ class WPZOOM_Blocks_Portfolio {
 			$mobile_style
 		);
 
-		$preloaderColor = isset( $attr['secondaryColor'] ) ? self::sanitize_css_value( $attr['secondaryColor'] ) : '#0BB4AA';		
+		$preloaderColor = ! empty( $attr['secondaryColor'] ) ? self::sanitize_css_value( $attr['secondaryColor'] ) : 'currentColor';		
 
 		$preloader = '<div class="wpzoom-portfolio-preloader"><svg  width="75" version="1.1" id="L4" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" x="0px" y="0px" viewBox="0 0 100 100" enable-background="new 0 0 0 0" xml:space="preserve">
 		  <circle fill="' . $preloaderColor . '" stroke="none" cx="6" cy="50" r="6"><animate attributeName="opacity" dur="1s" values="0;1;0" repeatCount="indefinite" begin="0.1"/></circle>

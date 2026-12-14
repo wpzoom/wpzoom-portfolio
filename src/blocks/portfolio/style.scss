@@ -146,7 +146,7 @@ $primary_color: #0bb4aa;
         overflow: hidden;
 
         img {
-            transition: all 0.2s;
+            transition: transform .6s ease;
             width: 100% !important;
             height: auto;
             vertical-align: top;
@@ -188,7 +188,7 @@ $primary_color: #0bb4aa;
             &:hover {
                 .wpzoom-blocks_portfolio-block_item-thumbnail img,
                 .wpzoom-blocks_portfolio-block_item-bgvid {
-                    transform: scale(110%);
+                    transform: scale(1.04);
                 }
                 .wpzoom-blocks_portfolio-block_item-details {
                     opacity: 1;
@@ -230,7 +230,7 @@ $primary_color: #0bb4aa;
         .wpzoom-blocks_portfolio-block_item {
             .wpzoom-blocks_portfolio-block_item-thumbnail,
             .wpzoom-blocks_portfolio-block_item-bgvid {
-                transition: all 0.2s;
+                transition: transform .6s ease, opacity .2s ease;
             }
 
             .wpzoom-blocks_portfolio-block_item-thumbnail {
@@ -625,6 +625,30 @@ $primary_color: #0bb4aa;
     }
 }
 
+// New blocks have no color of their own (see $is_neutral in index.php, which has the colors of the filter).
+.wpzoom-blocks_portfolio-block.neutral-colors {
+    .wpz-portfolio-button__link {
+        &:hover,
+        &:focus,
+        &:active {
+            background: #3a3a3a;
+        }
+    }
+
+    &.layout-list .wpzoom-blocks_portfolio-block_items-list .wpzoom-blocks_portfolio-block_item .wpzoom-blocks_portfolio-block_item-title a:hover {
+        opacity: .65;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .wpzoom-blocks_portfolio-block .wpzoom-blocks_portfolio-block_item.has-cover:not(.lightbox):hover {
+        .wpzoom-blocks_portfolio-block_item-thumbnail img,
+        .wpzoom-blocks_portfolio-block_item-bgvid {
+            transform: none;
+        }
+    }
+}
+
 // Above the Title.
 .wpzoom-blocks_portfolio-block_item-detail {
     margin: 0 0 -4px;
@@ -695,9 +719,7 @@ $primary_color: #0bb4aa;
 	color: #fff;
 	display: block;
 	margin: 8px 0 0 6px;
-	text-transform: uppercase;
-	font-size: 14px;
-	letter-spacing: 1px; }
+	font-size: 15px; }
 	
 	.mfp-title a:hover {
 	opacity: .8; 

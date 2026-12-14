@@ -39,10 +39,6 @@ import ServerSideRender from '@wordpress/server-side-render';
 /**
  * Internal dependencies
  */
-import {
-	blockColors,
-	secondaryColors
-} from './colors-palette';
 import fontFamilies from './fonts';
 import {
 	textTransformOptions,
@@ -997,17 +993,17 @@ function PortfolioEdit( { attributes, setAttributes } ) {
 						colorSettings={ [
 							{
 								value: secondaryColor,
-								onChange: ( secondaryColor ) => setAttributes({ secondaryColor }),
+								onChange: ( value ) => setAttributes( { secondaryColor: value || '' } ),
 								label: __( 'Default Color', 'wpzoom-portfolio' )
 							},
 							{
 								value: primaryColor,
-								onChange: ( primaryColor ) => setAttributes({ primaryColor }),
+								onChange: ( value ) => setAttributes( { primaryColor: value || '' } ),
 								label: __( 'Hover Color', 'wpzoom-portfolio' )
 							},
 							{
 								value: filterActiveColor,
-								onChange: ( filterActiveColor ) => setAttributes({ filterActiveColor }),
+								onChange: ( value ) => setAttributes( { filterActiveColor: value || '' } ),
 								label: __( 'Active Item Color', 'wpzoom-portfolio' )
 							},
 						] }
@@ -1240,14 +1236,12 @@ function PortfolioEdit( { attributes, setAttributes } ) {
 							{
 								value: btnBorderColor,
 								onChange: ( btnBorderColor ) => setAttributes({ btnBorderColor }),
-								label: __( 'Default Color', 'wpzoom-portfolio' ),
-								colors: blockColors
+								label: __( 'Default Color', 'wpzoom-portfolio' )
 							},
 							{
 								value: btnHoverBorderColor,
 								onChange: ( btnHoverBorderColor ) => setAttributes( { btnHoverBorderColor } ),
-								label: __( 'Hover Color', 'wpzoom-portfolio' ),
-								colors: secondaryColors
+								label: __( 'Hover Color', 'wpzoom-portfolio' )
 							},
 						] }
 					/>
@@ -1335,7 +1329,8 @@ registerBlockType( 'wpzoom-blocks/portfolio', {
 			name: 'spotlight',
 			title: __( 'Portfolio', 'wpzoom-portfolio' ),
 			isDefault: true,
-			attributes: { hoverStyle: 'spotlight' }
+			// Empty colors: the text color of the site. The defaults are the green, for the same reason.
+			attributes: { hoverStyle: 'spotlight', primaryColor: '', secondaryColor: '', filterActiveColor: '' }
 		}
 	],
 	edit: PortfolioEdit,
