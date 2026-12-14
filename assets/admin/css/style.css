@@ -57,8 +57,9 @@
 	padding: 0 8px 20px;
 }
 
-.wpzpf-brand svg {
+.wpzpf-brand img {
 	flex: none;
+	border-radius: 9px;
 }
 
 .wpzpf-brand strong {
@@ -82,8 +83,7 @@
 	margin-top: 22px;
 }
 
-/* The id: the License page has older styles for every link. */
-#wpbody-content .wpzpf .wpzpf-nav a[href] {
+.wpzpf .wpzpf-nav a {
 	display: flex;
 	align-items: center;
 	gap: 12px;
@@ -540,43 +540,75 @@
 
 /* ---------- The License page of Portfolio PRO ---------- */
 
-#wpz-portfolio-pro-license-form p {
-	margin: 0 0 18px;
+.wpzpf-license {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 10px;
 }
 
-#wpz-portfolio-pro-license-key {
-	display: block;
-	width: 100%;
-	max-width: 440px;
-	min-height: 40px;
-	margin: 8px 0;
-	padding: 0 12px;
-	border-radius: 6px;
+.wpzpf-license input[type="text"] {
+	flex: 0 1 360px;
+	min-width: 0;
 }
 
-#wpz-portfolio-pro-license-form .button {
+.wpzpf-license input[readonly] {
+	background: var(--wpzpf-soft);
+	color: var(--wpzpf-text);
+}
+
+/* Over WordPress's .button, which the page has for older versions of the free plugin. */
+.wpzpf .wpzpf-license .wpzpf-button {
 	min-height: 40px;
 	padding: 0 20px;
+	border: 0;
 	border-radius: 6px;
-	font-size: 14px;
-	font-weight: 600;
-}
-
-#wpz-portfolio-pro-license-form .button-primary:not(:disabled) {
-	border-color: #1d2327;
 	background: #1d2327;
-}
-
-#wpz-portfolio-pro-license-form .help-text {
-	color: var(--wpzpf-text);
-	font-style: normal;
-}
-
-.wpzpf .section-description {
-	max-width: 640px;
-	margin: -12px 0 24px;
-	color: var(--wpzpf-text);
+	color: #fff;
 	font-size: 14px;
+	line-height: 1.4;
+}
+
+.wpzpf .wpzpf-license .wpzpf-button:disabled {
+	background: #dcdcde !important;
+	color: #646970 !important;
+	cursor: default;
+}
+
+.wpzpf .wpzpf-license .wpzpf-button.is-soft {
+	background: none;
+	box-shadow: inset 0 0 0 1px #8c8f94;
+	color: var(--wpzpf-ink);
+}
+
+.wpzpf .wpzpf-license .wpzpf-button.is-soft:hover {
+	box-shadow: inset 0 0 0 1px #b32d2e;
+	color: #b32d2e;
+}
+
+.wpzpf-license__status strong::before {
+	content: "";
+	display: inline-block;
+	width: 8px;
+	height: 8px;
+	margin-right: 7px;
+	border-radius: 50%;
+	background: #dba617;
+}
+
+.wpzpf-license__status[data-license-status="valid"] strong::before {
+	background: #00a32a;
+}
+
+.wpzpf-license__status[data-license-status="expired"] strong::before,
+.wpzpf-license__status[data-license-status="invalid"] strong::before,
+.wpzpf-license__status[data-license-status="disabled"] strong::before {
+	background: #d63638;
+}
+
+.wpzpf-license__status strong {
+	margin-right: 6px;
+	color: var(--wpzpf-ink);
+	font-weight: 600;
 }
 
 /* ---------- Small screens ---------- */

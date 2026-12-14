@@ -700,7 +700,7 @@ class WPZOOM_Portfolio_Settings {
 
 			<aside class="wpzpf-side">
 				<div class="wpzpf-brand">
-					<svg width="40" height="40" viewBox="0 0 40 40" aria-hidden="true" focusable="false"><rect width="40" height="40" rx="10" fill="#0bb4aa"/><path d="M11.5 10h5A1.5 1.5 0 0 1 18 11.5v17a1.5 1.5 0 0 1-1.5 1.5h-5a1.5 1.5 0 0 1-1.5-1.5v-17a1.5 1.5 0 0 1 1.5-1.5zm10 0h7a1.5 1.5 0 0 1 1.5 1.5v6a1.5 1.5 0 0 1-1.5 1.5h-7a1.5 1.5 0 0 1-1.5-1.5v-6a1.5 1.5 0 0 1 1.5-1.5zm0 11h7a1.5 1.5 0 0 1 1.5 1.5v6a1.5 1.5 0 0 1-1.5 1.5h-7a1.5 1.5 0 0 1-1.5-1.5v-6a1.5 1.5 0 0 1 1.5-1.5z" fill="#fff"/></svg>
+					<img src="<?php echo esc_url( WPZOOM_PORTFOLIO_URL . 'assets/admin/images/icon.png' ); ?>" width="40" height="40" alt="">
 					<div>
 						<strong>WPZOOM Portfolio</strong>
 						<span><?php echo esc_html( $pro ? 'PRO ' . WPZOOM_PORTFOLIO_PRO_VERSION : WPZOOM_PORTFOLIO_VERSION ); ?></span>
