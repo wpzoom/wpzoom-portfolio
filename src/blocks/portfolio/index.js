@@ -73,8 +73,27 @@ import {
 const {
     setting_options,
 	is_pro,
-	plugin_url
+	plugin_url,
+	project_modal
 } = wpzoomPortfolioBlock;
+
+// What a click on a PRO option shows in the free version.
+const PRO_PREVIEWS = {
+	eccentric: {
+		title: __( 'Unlock the Eccentric Layout', 'wpzoom-portfolio' ),
+		image: 'eccentric-preview.jpg',
+		alt: __( 'Eccentric Layout Preview', 'wpzoom-portfolio' ),
+		text: __( 'The Eccentric layout is a PRO feature. Upgrade to WPZOOM Portfolio PRO to unlock it, along with video portfolios, hover effects and more.', 'wpzoom-portfolio' ),
+		campaign: 'eccentric-layout'
+	},
+	modal: {
+		title: __( 'Open Projects in a Modal', 'wpzoom-portfolio' ),
+		image: 'project-modal-preview.jpg',
+		alt: __( 'A project open in a modal', 'wpzoom-portfolio' ),
+		text: __( 'With WPZOOM Portfolio PRO, projects open over your portfolio without a page load: the video at the top, the details and content below, and Previous / Next to browse. It works with any theme.', 'wpzoom-portfolio' ),
+		campaign: 'project-modal'
+	}
+};
 
 function buildTermsTree( flatTerms ) {
 	const flatTermsWithParentAndChildren = flatTerms.map( ( term ) => {
@@ -151,7 +170,7 @@ function PortfolioEdit( { attributes, setAttributes } ) {
 	} );
 
 	const [ imageSizes, setImageSizes ] = useState( [] );
-	const [ showProModal, setShowProModal ] = useState( false );
+	const [ showProModal, setShowProModal ] = useState( '' );
 
 	useEffect( () => {
 		let isMounted = true;
@@ -616,7 +635,7 @@ function PortfolioEdit( { attributes, setAttributes } ) {
 												].filter( Boolean ).join( ' ' ) }
 												onClick={ () => {
 													if ( isLocked ) {
-														setShowProModal( true );
+														setShowProModal( 'eccentric' );
 													} else {
 														setAttributes( { layout: option.value } );
 													}
@@ -656,22 +675,22 @@ function PortfolioEdit( { attributes, setAttributes } ) {
 
 						{ showProModal && (
 							<Modal
-								title={ __( 'Unlock the Eccentric Layout', 'wpzoom-portfolio' ) }
-								onRequestClose={ () => setShowProModal( false ) }
+								title={ PRO_PREVIEWS[ showProModal ].title }
+								onRequestClose={ () => setShowProModal( '' ) }
 								className="wpzb-pro-modal"
 							>
 								<img
-									src={ plugin_url + 'assets/images/eccentric-preview.jpg' }
-									alt={ __( 'Eccentric Layout Preview', 'wpzoom-portfolio' ) }
+									src={ plugin_url + 'assets/images/' + PRO_PREVIEWS[ showProModal ].image }
+									alt={ PRO_PREVIEWS[ showProModal ].alt }
 									className="wpzb-pro-modal__preview"
 								/>
 								<p className="wpzb-pro-modal__description">
-									{ __( 'The Eccentric layout is a PRO feature. Upgrade to WPZOOM Portfolio PRO to unlock it, along with video portfolios, hover effects and more.', 'wpzoom-portfolio' ) }
+									{ PRO_PREVIEWS[ showProModal ].text }
 								</p>
 								<div className="wpzb-pro-modal__actions">
 									<Button
 										variant="primary"
-										href="https://www.wpzoom.com/plugins/portfolio-pro/?utm_source=wpadmin&utm_medium=portfolio-free&utm_campaign=eccentric-layout"
+										href={ 'https://www.wpzoom.com/plugins/portfolio-pro/?utm_source=wpadmin&utm_medium=portfolio-free&utm_campaign=' + PRO_PREVIEWS[ showProModal ].campaign }
 										target="_blank"
 										rel="noopener noreferrer"
 										__next40pxDefaultSize
@@ -915,6 +934,27 @@ function PortfolioEdit( { attributes, setAttributes } ) {
 									onChange={ ( value ) => setAttributes( { lightboxCaption: value } ) }
 								/>
 							}
+							{ project_modal && 'portfolio_item' === source &&
+								<BaseControl
+									className="wpzb-project-modal-control"
+									label={ <>
+										{ __( 'Projects Open', 'wpzoom-portfolio' ) }
+										{ project_modal.locked && <span className="wpzb-inline-pro-badge">{ __( 'PRO', 'wpzoom-portfolio' ) }</span> }
+									</> }
+								>
+									{ project_modal.locked ? (
+										<Button variant="link" onClick={ () => setShowProModal( 'modal' ) }>
+											{ __( 'See how they open in a modal', 'wpzoom-portfolio' ) }
+										</Button>
+									) : (
+										<p>
+											{ project_modal.style ? __( 'In a modal, over this page.', 'wpzoom-portfolio' ) : __( 'As a page, in your theme’s design.', 'wpzoom-portfolio' ) }
+											{ ' ' }
+											{ project_modal.url && <a href={ project_modal.url } target="_blank" rel="noreferrer">{ project_modal.style ? __( 'Change', 'wpzoom-portfolio' ) : __( 'Open them in a modal', 'wpzoom-portfolio' ) }</a> }
+										</p>
+									) }
+								</BaseControl>
+							}
 							{ isPro && 'media' !== source &&
 								<ToggleControl
 									label={ <>
@@ -940,7 +980,7 @@ function PortfolioEdit( { attributes, setAttributes } ) {
 									label={ __( 'On Item Click', 'wpzoom-portfolio' ) }
 									value={ entireItemAction }
 									options={ [
-										{ label: __( 'Open Single Portfolio Page', 'wpzoom-portfolio' ), value: 'link' },
+										{ label: project_modal && project_modal.style ? __( 'Open the Project in a Modal', 'wpzoom-portfolio' ) : __( 'Open Single Portfolio Page', 'wpzoom-portfolio' ), value: 'link' },
 										{ label: __( 'Open Lightbox', 'wpzoom-portfolio' ), value: 'lightbox' },
 									] }
 									help={ __( 'Choose what happens when clicking anywhere on the item.', 'wpzoom-portfolio' ) }

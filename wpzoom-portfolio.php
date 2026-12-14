@@ -212,7 +212,12 @@ class WPZOOM_Blocks {
 			array(
 				'setting_options' => ( !empty( $options ) ? $options : array() ),
 				'is_pro' => apply_filters( 'wpz-portfolio_is-pro', false ),
-				'plugin_url' => WPZOOM_PORTFOLIO_URL
+				'plugin_url' => WPZOOM_PORTFOLIO_URL,
+				/**
+				 * How projects open: style (dark, light or '') and url (where to change it) from Portfolio PRO, which has
+				 * the option; locked without it; null in Inspiro, which has it in its own options.
+				 */
+				'project_modal' => apply_filters( 'wpzoom_portfolio_block_project_modal', function_exists( 'inspiro_portfolio_post_style' ) ? null : array( 'locked' => true ) ),
 			)
 		);
 

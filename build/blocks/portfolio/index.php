@@ -1212,7 +1212,8 @@ class WPZOOM_Blocks_Portfolio {
 
 				if ( 'category' === $args['overlay_detail'] && in_array( $args['layout'], array( 'grid', 'masonry' ), true ) ) {
 					$terms = get_the_terms( $id, 'post' === $source ? 'category' : 'portfolio' );
-					if ( is_array( $terms ) && $terms ) {
+					$terms = is_array( $terms ) ? wp_list_filter( $terms, array( 'slug' => 'uncategorized' ), 'NOT' ) : array();
+					if ( $terms ) {
 						$output .= "<div class='{$class}_item-detail'>" . esc_html( implode( ', ', wp_list_pluck( $terms, 'name' ) ) ) . '</div>';
 					}
 				}
