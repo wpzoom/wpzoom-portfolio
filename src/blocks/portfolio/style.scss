@@ -394,11 +394,21 @@ $primary_color: #0bb4aa;
             margin: 0;
 
             &.fade-in {
-                animation: _fadeIn 1 0.5s ease-in-out forwards;
+                z-index: 1;
+                animation: _fadeIn .3s ease-out;
+            }
+
+            // Items that were in the page from the start are simply there.
+            &.is-first-load {
+                animation: none;
             }
 
             &.fade-out {
-                animation: _fadeOut 1 0.5s ease-in-out forwards;
+                display: none;
+            }
+
+            @media (prefers-reduced-motion: reduce) {
+                animation: none !important;
             }
 
             .wpzoom-blocks_portfolio-block_item-thumbnail {
@@ -665,52 +675,8 @@ $primary_color: #0bb4aa;
 }
 
 @keyframes _fadeIn {
-    0% {
-        position: fixed;
-        z-index: -10;
-        opacity: 0;
-        transform: scale(0%);
-    }
-
-    // 1% {
-    //  position: static;
-    //  z-index: 1;
-    //  opacity: 0;
-    //  transform: scale(0%);
-
-    // }
-
-    100% {
-        position: static;
-        z-index: 1;
-        opacity: 1;
-        transform: scale(100%);
-
-    }
-}
-
-@keyframes _fadeOut {
-    0% {
-        position: static;
-        z-index: 1;
-        opacity: 1;
-        transform: scale(100%);
-    }
-
-    // 99% {
-    //  position: static;
-    //  z-index: 1;
-    //  opacity: 0;
-    //  transform: scale(0%);
-    // }
-
-    100% {
-        position: fixed;
-        z-index: -10;
-        opacity: 0;
-        transform: scale(0%);
-        // transform: translateX(-10px);
-    }
+    from { opacity: 0; }
+    to { opacity: 1; }
 }
 
 .wpzoom-preloader-container {
