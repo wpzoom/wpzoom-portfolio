@@ -98,6 +98,23 @@
 		);
 	}
 
+	function logo() {
+		return el( 'img', { className: 'wpzp-logo', src: cfg.images + 'hosting.svg', alt: '' } );
+	}
+
+	/** Five hosted videos, the last one just being uploaded. */
+	function Library() {
+		return el( 'div', { className: 'wpzp-screen is-hosting', 'aria-hidden': true },
+			el( 'div', { className: 'wpzp-library' }, [ [ 'dance', '3:15' ], [ 'boxing', '1:48' ], [ 'concert', '4:02' ], [ 'road', '0:58' ], [ 'walk', '2:20' ] ].map( function ( v, i ) {
+				return el( 'div', { key: v[ 0 ], className: 'wpzp-tile' }, still( v[ 0 ] ),
+					0 === i && el( 'span', { className: 'wpzp-play' }, icon( PLAY, true ) ),
+					el( 'span', { className: 'wpzp-length' }, v[ 1 ] ),
+					4 === i && el( 'div', { className: 'wpzp-upload' }, icon( 'M12 16V5M7 10l5-5 5 5M5 19h14' ), el( 'div', { className: 'wpzp-bar' }, el( 'i' ) ) )
+				);
+			} ) )
+		);
+	}
+
 	/* ---------- the panel ---------- */
 
 	var NAME = 'wpzoom-portfolio-video-preview';
@@ -144,22 +161,25 @@
 					out();
 					open[ 1 ]( name );
 				} },
-					still( 'lightbox' === name ? 'boxing' : 'road' ),
+					still( { lightbox: 'boxing', hover: 'road', hosting: 'dance' }[ name ] ),
 					'hover' === name && el( Clip, { playing: name === playing[ 0 ] } ),
 					el( 'span', { className: 'wpzp-row__text' }, el( 'strong', null, cfg.videos[ name ].title ), el( 'span', null, cfg.videos[ name ].short ) ),
-					'lightbox' === name && icon( PLAY, true )
+					'lightbox' === name && icon( PLAY, true ),
+					'hosting' === name && logo()
 				);
 			} ) ),
-			el( 'p', { className: 'wpzp-hosting' }, cfg.labels.hosting ),
 			el( Button, { className: 'wpzp-hide', variant: 'link', onClick: function () {
 				hide();
 				hidden[ 1 ]( true );
 			} }, cfg.labels.hide ),
-			video && el( wp.components.Modal, { title: video.title, className: 'wpzp-modal', onRequestClose: function () {
+			video && el( wp.components.Modal, { title: video.title, icon: 'hosting' === open[ 0 ] ? logo() : undefined, className: 'wpzp-modal', onRequestClose: function () {
 				open[ 1 ]( '' );
 			} },
-				el( Picture, { video: open[ 0 ] } ),
+				'hosting' === open[ 0 ] ? el( Library ) : el( Picture, { video: open[ 0 ] } ),
 				el( 'p', null, video.text ),
+				video.features && el( 'ul', { className: 'wpzp-features' }, video.features.map( function ( text ) {
+					return el( 'li', { key: text }, icon( 'M5 12.5l4.5 4.5L19 7.5' ), text );
+				} ) ),
 				el( Button, { variant: 'primary', href: cfg.url, target: '_blank', rel: 'noopener', __next40pxDefaultSize: true }, cfg.labels.button, el( wp.components.VisuallyHidden, null, ' ' + cfg.labels.newTab ) )
 			)
 		);

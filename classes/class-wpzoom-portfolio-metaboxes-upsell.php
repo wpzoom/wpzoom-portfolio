@@ -40,12 +40,24 @@ class WPZOOM_Portfolio_Metaboxes_Upsell {
 			'lightbox' => array(
 				'title' => __( 'Lightbox video', 'wpzoom-portfolio' ),
 				'short' => __( 'Play the full film on click', 'wpzoom-portfolio' ),
-				'text'  => __( 'Visitors watch your film without leaving your portfolio. Use YouTube, Vimeo or your own files, or let us host it without ads or logos: 5 videos are included.', 'wpzoom-portfolio' ),
+				'text'  => __( 'Visitors watch your film without leaving your portfolio. Use YouTube, Vimeo or your own files, or let us host it.', 'wpzoom-portfolio' ),
 			),
 			'hover'    => array(
 				'title' => __( 'Hover video', 'wpzoom-portfolio' ),
 				'short' => __( 'Show a few seconds on mouse over', 'wpzoom-portfolio' ),
 				'text'  => __( 'Your thumbnails come alive. A few seconds of the film play when the mouse is over it, before anyone clicks.', 'wpzoom-portfolio' ),
+			),
+			'hosting'  => array(
+				'title'    => __( 'Video hosting', 'wpzoom-portfolio' ),
+				'short'    => __( '5 videos included, no ads or logos', 'wpzoom-portfolio' ),
+				'text'     => __( 'Upload your films in WordPress. We host and stream them for you.', 'wpzoom-portfolio' ),
+				'features' => array(
+					__( 'No ads, logos or suggested videos', 'wpzoom-portfolio' ),
+					__( 'Streams in the right quality for each visitor', 'wpzoom-portfolio' ),
+					__( 'Large files never touch your hosting’s upload limits', 'wpzoom-portfolio' ),
+					__( 'Use a video in your portfolio or on any page', 'wpzoom-portfolio' ),
+					__( '5 videos included, up to 10 minutes each', 'wpzoom-portfolio' ),
+				),
 			),
 		);
 	}
@@ -76,7 +88,6 @@ class WPZOOM_Portfolio_Metaboxes_Upsell {
 					'badge'   => __( 'PRO', 'wpzoom-portfolio' ),
 					'button'  => __( 'Get Portfolio PRO', 'wpzoom-portfolio' ),
 					'newTab'  => __( '(opens in a new tab)', 'wpzoom-portfolio' ),
-					'hosting' => __( 'Video hosting included: PRO hosts 5 of your videos, with no ads or logos.', 'wpzoom-portfolio' ),
 					'hide'    => __( 'Hide this section', 'wpzoom-portfolio' ),
 				),
 			)

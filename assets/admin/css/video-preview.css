@@ -116,9 +116,13 @@
 	height: 24px;
 }
 
-/* The editor sets the margin of paragraphs in its sidebar to 0. */
-.components-panel__body.wpzp-panel .wpzp-hosting {
-	margin: 12px 0 0;
+.wpzp-row .wpzp-logo {
+	position: absolute;
+	top: 12px;
+	left: 12px;
+	z-index: 1;
+	width: 34px;
+	height: 34px;
 }
 
 .wpzp-panel .wpzp-hide {
@@ -147,6 +151,131 @@
 	margin: 20px 0;
 	font-size: 14px;
 	line-height: 1.5;
+}
+
+.wpzp-modal .components-modal__header .wpzp-logo {
+	display: block;
+	width: 32px;
+	height: 32px;
+	margin-right: 8px;
+}
+
+.wpzp-modal .wpzp-features {
+	display: grid;
+	gap: 8px;
+	margin: 0 0 24px;
+	padding: 0;
+	list-style: none;
+	font-size: 14px;
+}
+
+.wpzp-features li {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	margin: 0;
+}
+
+.wpzp-features svg {
+	flex: none;
+	width: 18px;
+	height: 18px;
+	color: var(--wp-admin-theme-color, #3858e9);
+}
+
+/* The hosted videos: a big one and four small ones. */
+.wpzp-screen.is-hosting {
+	aspect-ratio: 2.4;
+}
+
+.wpzp-library {
+	position: absolute;
+	inset: 16px 48px;
+	display: grid;
+	grid-template: 1fr 1fr / 2.1fr 1fr 1fr;
+	gap: 8px;
+}
+
+.wpzp-library .wpzp-tile {
+	border-radius: 4px;
+}
+
+.wpzp-library .wpzp-tile:first-child {
+	grid-row: span 2;
+}
+
+.wpzp-play {
+	position: absolute;
+	top: 50%;
+	left: 50%;
+	width: 44px;
+	height: 44px;
+	margin: -22px 0 0 -22px;
+	border-radius: 50%;
+	background: rgba(0, 0, 0, 0.6);
+	color: #fff;
+}
+
+.wpzp-play svg {
+	display: block;
+	margin: 10px 0 0 10px;
+	width: 24px;
+	height: 24px;
+}
+
+.wpzp-length {
+	position: absolute;
+	right: 6px;
+	bottom: 6px;
+	padding: 0 4px;
+	border-radius: 2px;
+	background: rgba(0, 0, 0, 0.7);
+	color: #fff;
+	font-size: 11px;
+	line-height: 16px;
+	font-variant-numeric: tabular-nums;
+}
+
+.wpzp-upload {
+	position: absolute;
+	inset: 0;
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	justify-content: center;
+	gap: 8px;
+	background: rgba(16, 16, 18, 0.88);
+	color: #fff;
+	opacity: 0;
+	animation-name: wpzp-upload;
+}
+
+.wpzp-upload svg {
+	width: 22px;
+	height: 22px;
+}
+
+.wpzp-upload .wpzp-bar {
+	flex: none;
+	width: 60%;
+}
+
+.wpzp-upload .wpzp-bar i {
+	transform: scaleX(1);
+	animation: wpzp-uploading 7s linear infinite;
+}
+
+@keyframes wpzp-upload {
+	0%, 52% { opacity: 1; }
+	58%, 96% { opacity: 0; }
+	100% { opacity: 1; }
+}
+
+@keyframes wpzp-uploading {
+	0%, 4% { transform: scaleX(0); }
+	20% { transform: scaleX(0.35); }
+	30% { transform: scaleX(0.45); }
+	50%, 100% { transform: scaleX(1); }
 }
 
 /*
