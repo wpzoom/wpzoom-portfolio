@@ -721,20 +721,42 @@ function PortfolioEdit( { attributes, setAttributes } ) {
 						}
 
 						{ ( layout == 'grid' || layout == 'masonry' ) &&
-							<SelectControl
-								__next40pxDefaultSize
+							<BaseControl
+								className="wpzb-hover-style-control"
 								label={ __( 'Hover Style', 'wpzoom-portfolio' ) }
-								help={ 'spotlight' === hoverStyle
-									? __( 'The item under the mouse stays bright, and the others are dimmed.', 'wpzoom-portfolio' )
-									: __( 'A dark layer with the title covers the item under the mouse.', 'wpzoom-portfolio' )
-								}
-								value={ hoverStyle || '' }
-								options={ [
-									{ value: 'spotlight', label: __( 'Spotlight', 'wpzoom-portfolio' ) },
-									{ value: '', label: __( 'Dark Overlay', 'wpzoom-portfolio' ) }
-								] }
-								onChange={ ( value ) => setAttributes( { hoverStyle: value } ) }
-							/>
+							>
+								<div
+									className="wpzb-hover-style"
+									role="radiogroup"
+									aria-label={ __( 'Hover Style', 'wpzoom-portfolio' ) }
+								>
+									{ [
+										{ value: 'spotlight', label: __( 'Spotlight', 'wpzoom-portfolio' ),    image: 'spotlight.jpg' },
+										{ value: '',          label: __( 'Dark Overlay', 'wpzoom-portfolio' ), image: 'overlay.jpg' }
+									].map( ( option ) => {
+										const isSelected = ( hoverStyle || '' ) === option.value;
+
+										return (
+											<button
+												key={ option.image }
+												type="button"
+												role="radio"
+												aria-checked={ isSelected }
+												className={ 'wpzb-hover-style__option' + ( isSelected ? ' is-selected' : '' ) }
+												onClick={ () => setAttributes( { hoverStyle: option.value } ) }
+											>
+												<img
+													src={ plugin_url + 'assets/admin/images/hover-style/' + option.image }
+													width="140"
+													height="94"
+													alt=""
+												/>
+												<span>{ option.label }</span>
+											</button>
+										);
+									} ) }
+								</div>
+							</BaseControl>
 						}
 
 						{ 'media' !== source && ( <>

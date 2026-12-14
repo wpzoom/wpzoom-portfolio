@@ -221,6 +221,45 @@
 	vertical-align: middle;
 }
 
+.wpzb-hover-style {
+	display: grid;
+	grid-template-columns: 1fr 1fr;
+	gap: 8px;
+
+	&__option {
+		margin: 0;
+		padding: 4px 4px 8px;
+		border: 1px solid #dcdcde;
+		border-radius: 4px;
+		background: transparent;
+		color: #50575e;
+		font-size: 12px;
+		line-height: 1.3;
+		text-align: center;
+		cursor: pointer;
+
+		&:hover {
+			border-color: #949494;
+		}
+
+		&:focus-visible,
+		&.is-selected {
+			border-color: var(--wp-admin-theme-color, #3858e9);
+			box-shadow: 0 0 0 1px var(--wp-admin-theme-color, #3858e9);
+			color: var(--wp-admin-theme-color, #3858e9);
+			outline: none;
+		}
+
+		img {
+			display: block;
+			width: 100%;
+			height: auto;
+			margin: 0 0 8px;
+			border-radius: 2px;
+		}
+	}
+}
+
 .wpzb-portfolio-video-panel .wpzb-button-select {
 	margin: 0 0 0.5em;
 }
