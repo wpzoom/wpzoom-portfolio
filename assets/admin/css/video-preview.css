@@ -116,6 +116,11 @@
 	height: 24px;
 }
 
+/* The editor sets the margin of paragraphs in its sidebar to 0. */
+.components-panel__body.wpzp-panel .wpzp-hosting {
+	margin: 12px 0 0;
+}
+
 .wpzp-panel .wpzp-hide {
 	margin-top: 12px;
 }

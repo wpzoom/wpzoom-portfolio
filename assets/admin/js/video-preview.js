@@ -150,6 +150,7 @@
 					'lightbox' === name && icon( PLAY, true )
 				);
 			} ) ),
+			el( 'p', { className: 'wpzp-hosting' }, cfg.labels.hosting ),
 			el( Button, { className: 'wpzp-hide', variant: 'link', onClick: function () {
 				hide();
 				hidden[ 1 ]( true );

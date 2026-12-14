@@ -72,11 +72,12 @@ class WPZOOM_Portfolio_Metaboxes_Upsell {
 				'images'  => WPZOOM_PORTFOLIO_URL . 'assets/admin/images/video-preview/',
 				'url'     => self::pro_url( 'video-panel-free' ),
 				'labels'  => array(
-					'panel'  => __( 'Video', 'wpzoom-portfolio' ),
-					'badge'  => __( 'PRO', 'wpzoom-portfolio' ),
-					'button' => __( 'Get Portfolio PRO', 'wpzoom-portfolio' ),
-					'newTab' => __( '(opens in a new tab)', 'wpzoom-portfolio' ),
-					'hide'   => __( 'Hide this section', 'wpzoom-portfolio' ),
+					'panel'   => __( 'Video', 'wpzoom-portfolio' ),
+					'badge'   => __( 'PRO', 'wpzoom-portfolio' ),
+					'button'  => __( 'Get Portfolio PRO', 'wpzoom-portfolio' ),
+					'newTab'  => __( '(opens in a new tab)', 'wpzoom-portfolio' ),
+					'hosting' => __( 'Video hosting included: PRO hosts 5 of your videos, with no ads or logos.', 'wpzoom-portfolio' ),
+					'hide'    => __( 'Hide this section', 'wpzoom-portfolio' ),
 				),
 			)
 		);
