@@ -299,6 +299,12 @@ class WPZOOM_Blocks_Portfolio {
 			'type'    => 'number',
 			'default' => 0
 		],
+		// What happens to the items of the grid and masonry layouts under the pointer. Empty is the dark overlay that
+		// blocks always had; they don't store it, so it has to stay the default. New blocks are added with "spotlight".
+		'hoverStyle' => [
+			'type'    => 'string',
+			'default' => ''
+		],
 		'hideTitleOnHover' => [
 			'type'    => 'boolean',
 			'default' => false
@@ -501,6 +507,11 @@ class WPZOOM_Blocks_Portfolio {
 		}
 
 		$layout_class = ' layout-' . $layout;
+
+		$is_spotlight = isset( $attr['hoverStyle'] ) && 'spotlight' === $attr['hoverStyle'] && in_array( $layout, array( 'grid', 'masonry' ), true );
+		if ( $is_spotlight ) {
+			$layout_class .= ' hover-spotlight';
+		}
 		$columns = isset( $attr[ 'columnsAmount' ] ) && ! empty( $attr[ 'columnsAmount' ] ) ? ' columns-' . $attr[ 'columnsAmount' ] : '';
 				   // Query parameters
 		$order = isset( $attr[ 'order' ] ) ? $attr[ 'order' ] : 'desc';
@@ -737,10 +748,10 @@ class WPZOOM_Blocks_Portfolio {
 		}
 
 		//Layout styling
-		if( isset( $attr['layoutBgOpacity'] ) && $attr['layoutBgOpacity'] !== 0.1 ) {
+		if( ! $is_spotlight && isset( $attr['layoutBgOpacity'] ) && $attr['layoutBgOpacity'] !== 0.1 ) {
 			$layout_style = '.wpzoom-blocks_portfolio-block.' . $class_unique . ':not(.layout-list) .wpzoom-blocks_portfolio-block_items-list .wpzoom-blocks_portfolio-block_item .wpzoom-blocks_portfolio-block_item-details { background: rgba(0,0,0,' . floatval( $attr['layoutBgOpacity'] ) . ');}';
 		}
-		if( isset( $attr['layoutBgOpacityHover'] ) && $attr['layoutBgOpacityHover'] !== 0.7 ) {
+		if( ! $is_spotlight && isset( $attr['layoutBgOpacityHover'] ) && $attr['layoutBgOpacityHover'] !== 0.7 ) {
 			$layout_style .= '.wpzoom-blocks_portfolio-block.' . $class_unique . ':not(.layout-list) .wpzoom-blocks_portfolio-block_items-list .wpzoom-blocks_portfolio-block_item.has-cover:not(.lightbox):hover .wpzoom-blocks_portfolio-block_item-details { background: rgba(0,0,0,' . floatval( $attr['layoutBgOpacityHover'] ) . ');}';
 		}
 

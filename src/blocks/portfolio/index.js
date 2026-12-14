@@ -181,7 +181,7 @@ function PortfolioEdit( { attributes, setAttributes } ) {
 			lightboxCaption, order, orderBy, readMoreLabel, showAuthor, showCategoryFilter, enableAjaxLoading, showDate,
 			showExcerpt, showReadMore, showThumbnail, showViewAll, source, thumbnailSize, viewAllLabel, viewAllLink, primaryColor, secondaryColor, filterActiveColor, filterAlignment, filterFontSize, filterFontFamily, filterTextTransform, filterLetterSpacing, filterFontWeight, postTitleFontSize, postTitleFontSizeMobile,
 			postTitleTextTransform, postTitleLetterSpacing, postTitleFontFamily, postTitleFontWeight, postTitleLineHeight, postTitleColor, postHoverTitleColor, btnTextColor, btnHoverTextColor, btnBgColor, btnHoverBgColor, btnFontFamily, btnFontSize, btnTextTransform, btnLetterSpacing, btnBorder, btnBorderStyle, btnBorderWidth,
-			btnBorderColor, btnHoverBorderColor, btnBorderRadius, itemBorderRadius, showTitle, hideTitleOnHover, showTitleOnHover, alwaysPlayBackgroundVideo, layoutBgOpacity, layoutBgOpacityHover, showCategory, eccentricDarkMode, entireItemClickable, entireItemAction, mediaImages, mediaAspectRatio, albumLightbox } = attributes;
+			btnBorderColor, btnHoverBorderColor, btnBorderRadius, itemBorderRadius, showTitle, hoverStyle, hideTitleOnHover, showTitleOnHover, alwaysPlayBackgroundVideo, layoutBgOpacity, layoutBgOpacityHover, showCategory, eccentricDarkMode, entireItemClickable, entireItemAction, mediaImages, mediaAspectRatio, albumLightbox } = attributes;
 
 	// Static images selected for the "media" Portfolio Items Source.
 	const images = Array.isArray( mediaImages ) ? mediaImages : [];
@@ -720,6 +720,23 @@ function PortfolioEdit( { attributes, setAttributes } ) {
 							/>
 						}
 
+						{ ( layout == 'grid' || layout == 'masonry' ) &&
+							<SelectControl
+								__next40pxDefaultSize
+								label={ __( 'Hover Style', 'wpzoom-portfolio' ) }
+								help={ 'spotlight' === hoverStyle
+									? __( 'The item under the mouse stays bright, and the others are dimmed.', 'wpzoom-portfolio' )
+									: __( 'A dark layer with the title covers the item under the mouse.', 'wpzoom-portfolio' )
+								}
+								value={ hoverStyle || '' }
+								options={ [
+									{ value: 'spotlight', label: __( 'Spotlight', 'wpzoom-portfolio' ) },
+									{ value: '', label: __( 'Dark Overlay', 'wpzoom-portfolio' ) }
+								] }
+								onChange={ ( value ) => setAttributes( { hoverStyle: value } ) }
+							/>
+						}
+
 						{ 'media' !== source && ( <>
 						<ToggleControl
 							label={ __( 'Show View All Button', 'wpzoom-portfolio' ) }
@@ -913,7 +930,7 @@ function PortfolioEdit( { attributes, setAttributes } ) {
 						onChange={ ( nextAlign ) => setAttributes( { filterAlignment: nextAlign } ) }
 					/>
 				</PanelBody>
-				{ ( layout == 'grid' || layout == 'masonry' ) &&
+				{ ( layout == 'grid' || layout == 'masonry' ) && 'spotlight' !== hoverStyle &&
 				<PanelBody title={ __( 'Layout', 'wpzoom-portfolio' ) } initialOpen={ false } className="wpzb-settings-panel">
 					<RangeControl
 						label={ __( 'Background Opacity (Normal)', 'wpzoom-portfolio' ) }
@@ -1188,5 +1205,14 @@ registerBlockType( 'wpzoom-blocks/portfolio', {
 		__experimentalSelector: '.wpzoom-blocks_portfolio-block_filter .wpz-portfolio-filter__link'
 	},
 	example: {},
+	// What the inserter adds. The attribute's default is the old style, for the blocks that are already on sites.
+	variations: [
+		{
+			name: 'spotlight',
+			title: __( 'Portfolio', 'wpzoom-portfolio' ),
+			isDefault: true,
+			attributes: { hoverStyle: 'spotlight' }
+		}
+	],
 	edit: PortfolioEdit,
 } );

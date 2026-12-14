@@ -558,6 +558,57 @@ $primary_color: #0bb4aa;
 }
 
 
+// Hover Style: Spotlight. The item under the pointer stays bright and the others step back, so a hover video can be
+// seen. The title is at the bottom left, on a soft shade. The class is there twice to outweigh the dark overlay above.
+.wpzoom-blocks_portfolio-block.hover-spotlight.hover-spotlight .wpzoom-blocks_portfolio-block_items-list .wpzoom-blocks_portfolio-block_item.has-cover:not(.lightbox) {
+
+    .wpzoom-blocks_portfolio-block_item-thumbnail {
+
+        img,
+        video {
+            transform: none;
+        }
+
+        img {
+            transition: filter .35s ease;
+        }
+
+        video {
+            transition: filter .35s ease, opacity .2s ease;
+        }
+    }
+
+    .wpzoom-blocks_portfolio-block_item-details {
+        align-items: flex-start;
+        justify-content: flex-end;
+        padding: 20px 24px;
+        background: linear-gradient(transparent 50%, rgba(0, 0, 0, .55));
+        text-align: left;
+
+        .wpzoom-blocks_portfolio-block_item-title,
+        .wpzoom-blocks_portfolio-block_item-title a {
+            text-align: left;
+            transform: none;
+        }
+    }
+
+    // By keyboard too.
+    &:focus-within .wpzoom-blocks_portfolio-block_item-details {
+        opacity: 1;
+        z-index: 12;
+    }
+}
+
+@media (hover: hover) {
+    .wpzoom-blocks_portfolio-block.hover-spotlight .wpzoom-blocks_portfolio-block_items-list:has(.wpzoom-blocks_portfolio-block_item:hover) .wpzoom-blocks_portfolio-block_item:not(:hover) .wpzoom-blocks_portfolio-block_item-thumbnail {
+
+        img,
+        video {
+            filter: brightness(.45);
+        }
+    }
+}
+
 @keyframes _fadeIn {
     0% {
         position: fixed;
