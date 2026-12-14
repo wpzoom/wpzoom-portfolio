@@ -85,7 +85,7 @@ class WPZOOM_Portfolio_Admin_Menu {
 	 */
 	public function register_menus() {
 		
-		$page_title = esc_html__( 'WPZOOM Portfolio Settings Page', 'wpzoom-portfolio' );
+		$page_title = esc_html__( 'Portfolio Settings', 'wpzoom-portfolio' );
 
         // Remove Add New submenu item.
         // remove_submenu_page( 'edit.php?post_type=portfolio_item', 'post-new.php?post_type=portfolio_item' );
