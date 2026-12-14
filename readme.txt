@@ -177,14 +177,17 @@ Yes! View the full [Plugin Documentation](https://www.wpzoom.com/documentation/w
 
 == Credits ==
 
-Photos in the editor's Video section, CC0, from the WordPress Photo Directory (road.mp4 was made from the second one):
+Photos in the editor's Video section, CC0, from the WordPress Photo Directory:
 
 * https://wordpress.org/photos/photo/6267b3176a/
-* https://wordpress.org/photos/photo/57365a60d0/
 * https://wordpress.org/photos/photo/495679b102/
 * https://wordpress.org/photos/photo/2361fd426c/
-* https://wordpress.org/photos/photo/92363e3268/
+* https://wordpress.org/photos/photo/9106a2ae09/
 * https://wordpress.org/photos/photo/2226a15dce/
+
+The sunrise video there, public domain, from the US Bureau of Land Management:
+
+* https://commons.wikimedia.org/wiki/File:King_Range_National_Conservation_Area_(18372912993).webm
 
 == Changelog ==
 
