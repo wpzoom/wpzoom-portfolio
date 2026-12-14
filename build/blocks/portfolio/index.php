@@ -305,6 +305,16 @@ class WPZOOM_Blocks_Portfolio {
 			'type'    => 'string',
 			'default' => ''
 		],
+		// Empty is the place that belongs to the hover style.
+		'overlayTitlePosition' => [
+			'type'    => 'string',
+			'default' => ''
+		],
+		// category; with Portfolio PRO also client, director or year.
+		'overlayDetail' => [
+			'type'    => 'string',
+			'default' => ''
+		],
 		'hideTitleOnHover' => [
 			'type'    => 'boolean',
 			'default' => false
@@ -512,6 +522,19 @@ class WPZOOM_Blocks_Portfolio {
 		if ( $is_spotlight ) {
 			$layout_class .= ' hover-spotlight';
 		}
+
+		// Where the title is on the item. The style's own place (the center, or the bottom left with Spotlight) needs no class.
+		$title_position = isset( $attr['overlayTitlePosition'] ) ? $attr['overlayTitlePosition'] : '';
+		if (
+			in_array( $layout, array( 'grid', 'masonry' ), true )
+			&& in_array( $title_position, array( 'top-left', 'top-center', 'top-right', 'center-left', 'center', 'center-right', 'bottom-left', 'bottom-center', 'bottom-right' ), true )
+			&& $title_position !== ( $is_spotlight ? 'bottom-left' : 'center' )
+		) {
+			$layout_class .= ' title-pos title-pos-' . $title_position;
+		}
+
+		// What is above the title in these layouts.
+		$overlay_detail = isset( $attr['overlayDetail'] ) ? sanitize_key( $attr['overlayDetail'] ) : '';
 		$columns = isset( $attr[ 'columnsAmount' ] ) && ! empty( $attr[ 'columnsAmount' ] ) ? ' columns-' . $attr[ 'columnsAmount' ] : '';
 				   // Query parameters
 		$order = isset( $attr[ 'order' ] ) ? $attr[ 'order' ] : 'desc';
@@ -629,6 +652,7 @@ class WPZOOM_Blocks_Portfolio {
 				'show_excerpt'          => $show_excerpt,
 				'show_read_more'        => $show_read_more,
 				'show_title'            => $show_title,
+				'overlay_detail'        => $overlay_detail,
 				'show_thumbnail'        => $show_thumbnail,
 				'source'                => $source,
 				'thumbnail_size'        => $thumbnail_size
@@ -967,6 +991,7 @@ class WPZOOM_Blocks_Portfolio {
 			'show_read_more'        => $show_read_more,
 			'show_thumbnail'        => $show_thumbnail,
 			'show_title'            => $show_title,
+			'overlay_detail'        => $overlay_detail,
 			'source'                => $source,
 			'thumbnail_size'        => $thumbnail_size,
 			'total'                 => $this->all_posts
@@ -1021,6 +1046,7 @@ class WPZOOM_Blocks_Portfolio {
 			'show_read_more'        => true,
 			'show_thumbnail'        => true,
 			'show_title'            => false,
+			'overlay_detail'        => '',
 			'source'                => 'portfolio_item',
 			'thumbnail_size'        => 'portfolio_item-thumbnail'
 		);
@@ -1183,6 +1209,13 @@ class WPZOOM_Blocks_Portfolio {
 				// Add a wrapper div around just the portfolio item details (excluding the thumbnail)
 				$output .= isset( $args['show_title'] ) && $args['show_title'] ?  "<div class='{$class}_item-details show-title'>" : "<div class='{$class}_item-details'>";
 
+
+				if ( 'category' === $args['overlay_detail'] && in_array( $args['layout'], array( 'grid', 'masonry' ), true ) ) {
+					$terms = get_the_terms( $id, 'post' === $source ? 'category' : 'portfolio' );
+					if ( is_array( $terms ) && $terms ) {
+						$output .= "<div class='{$class}_item-detail'>" . esc_html( implode( ', ', wp_list_pluck( $terms, 'name' ) ) ) . '</div>';
+					}
+				}
 
 				// Add the portfolio item title to the output
 				$output .= "<h3 class='{$class}_item-title'><a href='$permalink' title='$title_attr' rel='bookmark'>$title</a></h3>";

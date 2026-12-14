@@ -181,7 +181,7 @@ function PortfolioEdit( { attributes, setAttributes } ) {
 			lightboxCaption, order, orderBy, readMoreLabel, showAuthor, showCategoryFilter, enableAjaxLoading, showDate,
 			showExcerpt, showReadMore, showThumbnail, showViewAll, source, thumbnailSize, viewAllLabel, viewAllLink, primaryColor, secondaryColor, filterActiveColor, filterAlignment, filterFontSize, filterFontFamily, filterTextTransform, filterLetterSpacing, filterFontWeight, postTitleFontSize, postTitleFontSizeMobile,
 			postTitleTextTransform, postTitleLetterSpacing, postTitleFontFamily, postTitleFontWeight, postTitleLineHeight, postTitleColor, postHoverTitleColor, btnTextColor, btnHoverTextColor, btnBgColor, btnHoverBgColor, btnFontFamily, btnFontSize, btnTextTransform, btnLetterSpacing, btnBorder, btnBorderStyle, btnBorderWidth,
-			btnBorderColor, btnHoverBorderColor, btnBorderRadius, itemBorderRadius, showTitle, hoverStyle, hideTitleOnHover, showTitleOnHover, alwaysPlayBackgroundVideo, layoutBgOpacity, layoutBgOpacityHover, showCategory, eccentricDarkMode, entireItemClickable, entireItemAction, mediaImages, mediaAspectRatio, albumLightbox } = attributes;
+			btnBorderColor, btnHoverBorderColor, btnBorderRadius, itemBorderRadius, showTitle, hoverStyle, overlayTitlePosition, overlayDetail, hideTitleOnHover, showTitleOnHover, alwaysPlayBackgroundVideo, layoutBgOpacity, layoutBgOpacityHover, showCategory, eccentricDarkMode, entireItemClickable, entireItemAction, mediaImages, mediaAspectRatio, albumLightbox } = attributes;
 
 	// Static images selected for the "media" Portfolio Items Source.
 	const images = Array.isArray( mediaImages ) ? mediaImages : [];
@@ -262,6 +262,18 @@ function PortfolioEdit( { attributes, setAttributes } ) {
 
 	const termsTree = buildTermsTree( taxonomyList );
 	const catTree   = buildTermsTree( categoriesList );
+
+	const titlePositions = [
+		{ value: 'top-left', label: __( 'Top Left', 'wpzoom-portfolio' ) },
+		{ value: 'top-center', label: __( 'Top Center', 'wpzoom-portfolio' ) },
+		{ value: 'top-right', label: __( 'Top Right', 'wpzoom-portfolio' ) },
+		{ value: 'center-left', label: __( 'Center Left', 'wpzoom-portfolio' ) },
+		{ value: 'center', label: __( 'Center', 'wpzoom-portfolio' ) },
+		{ value: 'center-right', label: __( 'Center Right', 'wpzoom-portfolio' ) },
+		{ value: 'bottom-left', label: __( 'Bottom Left', 'wpzoom-portfolio' ) },
+		{ value: 'bottom-center', label: __( 'Bottom Center', 'wpzoom-portfolio' ) },
+		{ value: 'bottom-right', label: __( 'Bottom Right', 'wpzoom-portfolio' ) }
+	];
 
 	let fields = <>
 		{ 'eccentric' == layout &&
@@ -757,6 +769,56 @@ function PortfolioEdit( { attributes, setAttributes } ) {
 									} ) }
 								</div>
 							</BaseControl>
+						}
+
+						{ ( layout == 'grid' || layout == 'masonry' ) &&
+							<BaseControl
+								className="wpzb-title-position-control"
+								label={ __( 'Title Position', 'wpzoom-portfolio' ) }
+							>
+								<div
+									className="wpzb-title-position"
+									role="radiogroup"
+									aria-label={ __( 'Title Position', 'wpzoom-portfolio' ) }
+								>
+									{ titlePositions.map( ( option ) => {
+										// The place that belongs to the hover style is stored as empty, so it follows the style.
+										const ownPlace   = 'spotlight' === hoverStyle ? 'bottom-left' : 'center';
+										const isSelected = ( overlayTitlePosition || ownPlace ) === option.value;
+
+										return (
+											<button
+												key={ option.value }
+												type="button"
+												role="radio"
+												aria-checked={ isSelected }
+												aria-label={ option.label }
+												title={ option.label }
+												className={ 'wpzb-title-position__option' + ( isSelected ? ' is-selected' : '' ) }
+												onClick={ () => setAttributes( { overlayTitlePosition: ownPlace === option.value ? '' : option.value } ) }
+											/>
+										);
+									} ) }
+								</div>
+							</BaseControl>
+						}
+
+						{ ( layout == 'grid' || layout == 'masonry' ) && 'media' !== source &&
+							<SelectControl
+								__next40pxDefaultSize
+								label={ __( 'Above the Title', 'wpzoom-portfolio' ) }
+								value={ overlayDetail || '' }
+								options={ [
+									{ value: '', label: __( 'Nothing', 'wpzoom-portfolio' ) },
+									{ value: 'category', label: __( 'Category', 'wpzoom-portfolio' ) },
+									...( isPro && 'portfolio_item' === source ? [
+										{ value: 'client', label: __( 'Client', 'wpzoom-portfolio' ) },
+										{ value: 'director', label: __( 'Director', 'wpzoom-portfolio' ) },
+										{ value: 'year', label: __( 'Year', 'wpzoom-portfolio' ) }
+									] : [] )
+								] }
+								onChange={ ( value ) => setAttributes( { overlayDetail: value } ) }
+							/>
 						}
 
 						{ 'media' !== source && ( <>
