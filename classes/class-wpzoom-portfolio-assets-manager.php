@@ -50,6 +50,10 @@ if ( ! class_exists( 'WPZOOM_Portfolio_Assets_Manager' ) ) {
 
 			add_action( 'enqueue_block_assets', array( $this, 'enqueue_frontend_styles' ) );
 			add_action( 'enqueue_block_assets', array( $this, 'enqueue_google_fonts' ) );
+
+			// Blocks in patterns, templates and widgets, which are not in the content of the page.
+			add_filter( 'render_block_wpzoom-blocks/portfolio', array( $this, 'enqueue_for_rendered_block' ) );
+			add_filter( 'render_block_wpzoom-blocks/portfolio-layouts', array( $this, 'enqueue_for_rendered_block' ) );
 			
 			//Enqueue google fonts to editor
 			add_action( 'enqueue_block_editor_assets', array( $this, 'load_google_fonts_to_editor' ), 1 );
@@ -57,9 +61,40 @@ if ( ! class_exists( 'WPZOOM_Portfolio_Assets_Manager' ) ) {
 
 		}
 
+		/**
+		 * Whether a portfolio block was rendered on this page.
+		 *
+		 * @var bool
+		 */
+		private $is_block_rendered = false;
+
+		/**
+		 * Load the assets of a block that was just rendered.
+		 *
+		 * Block themes render the whole page before wp_enqueue_scripts. The assets are added there then, in their usual
+		 * order, and only here when that has passed.
+		 *
+		 * @param  string $html Block HTML.
+		 * @return string
+		 */
+		public function enqueue_for_rendered_block( $html ) {
+			if ( is_admin() || $this->is_block_rendered ) {
+				return $html;
+			}
+
+			$this->is_block_rendered = true;
+
+			if ( did_action( 'wp_enqueue_scripts' ) ) {
+				$this->enqueue_frontend_styles();
+			}
+
+			return $html;
+		}
+
 		public function enqueue_frontend_styles() {
 
 			$should_enqueue =
+				$this->is_block_rendered ||
 				has_block( 'wpzoom-blocks/portfolio' ) ||
 				has_block( 'wpzoom-blocks/portfolio-layouts' ) ||
 				is_tax( 'portfolio' ) ||
@@ -70,6 +105,11 @@ if ( ! class_exists( 'WPZOOM_Portfolio_Assets_Manager' ) ) {
 			}
 
 			$this->enqueue_portfolio_assets();
+
+			if ( $this->is_block_rendered ) {
+				wp_enqueue_script( 'masonry' );
+				wp_enqueue_style( 'wpzoom-blocks-css-style-portfolio' );
+			}
 
 		}
 
