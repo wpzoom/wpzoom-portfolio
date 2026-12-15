@@ -621,7 +621,7 @@ class WPZOOM_Blocks_Portfolio {
 		// before switching.
 		$show_view_all = ( isset( $attr[ 'showViewAll' ] ) ? $attr[ 'showViewAll' ] : true ) && 'media' !== $source;
 		$view_all = $show_view_all ? '<div class="' . $class . '_view-all">
-			<a href="' . $view_all_link . '" title="' . esc_attr( $view_all_label ) . '" class="wpz-portfolio-button__link">' . $view_all_label . '</a>
+			<a href="' . $view_all_link . '" title="' . esc_attr( $view_all_label ) . '" class="wpz-portfolio-button__link">' . wp_kses_post( $view_all_label ) . '</a>
 		</div>' : '';
 
 		$class_unique     = 'wpzoom-portfolio-' . uniqid( 'block-' );
@@ -971,9 +971,9 @@ class WPZOOM_Blocks_Portfolio {
 		$preloaderColor = ! empty( $attr['secondaryColor'] ) ? self::sanitize_css_value( $attr['secondaryColor'] ) : 'currentColor';		
 
 		$preloader = '<div class="wpzoom-portfolio-preloader"><svg  width="75" version="1.1" id="L4" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" x="0px" y="0px" viewBox="0 0 100 100" enable-background="new 0 0 0 0" xml:space="preserve">
-		  <circle fill="' . $preloaderColor . '" stroke="none" cx="6" cy="50" r="6"><animate attributeName="opacity" dur="1s" values="0;1;0" repeatCount="indefinite" begin="0.1"/></circle>
-		  <circle fill="' . $preloaderColor . '" stroke="none" cx="26" cy="50" r="6"><animate attributeName="opacity" dur="1s" values="0;1;0" repeatCount="indefinite" begin="0.2"/></circle>
-		  <circle fill="' . $preloaderColor . '" stroke="none" cx="46" cy="50" r="6"><animate attributeName="opacity" dur="1s" values="0;1;0" repeatCount="indefinite" begin="0.3"/></circle>
+		  <circle fill="' . esc_attr( $preloaderColor ) . '" stroke="none" cx="6" cy="50" r="6"><animate attributeName="opacity" dur="1s" values="0;1;0" repeatCount="indefinite" begin="0.1"/></circle>
+		  <circle fill="' . esc_attr( $preloaderColor ) . '" stroke="none" cx="26" cy="50" r="6"><animate attributeName="opacity" dur="1s" values="0;1;0" repeatCount="indefinite" begin="0.2"/></circle>
+		  <circle fill="' . esc_attr( $preloaderColor ) . '" stroke="none" cx="46" cy="50" r="6"><animate attributeName="opacity" dur="1s" values="0;1;0" repeatCount="indefinite" begin="0.3"/></circle>
 		</svg></div>';
 
 		if ( get_query_var('paged') ) {
@@ -1203,7 +1203,7 @@ class WPZOOM_Blocks_Portfolio {
 
 					if( $args[ 'lightbox' ] ) {
 						// Add the lightbox icon
-						$output .= '<a class="mfp-image portfolio-block-popup-video popup_image_icon" href="'. $post_thumbnail_url .'" aria-label="' . $title_attr . '">';
+						$output .= '<a class="mfp-image portfolio-block-popup-video popup_image_icon" href="'. esc_url( $post_thumbnail_url ) .'" aria-label="' . $title_attr . '">';
 						$output .= "<span class='{$class}_lightbox_icon'>
 										<svg xmlns='http://www.w3.org/2000/svg' height='24px' viewBox='0 -960 960 960' width='24px' fill='#fff'><path d='M140-140v-300h60v198.23L718.23-760H520v-60h300v300h-60v-198.23L241.77-200H440v60H140Z'/></svg>
 									</span>";
@@ -1550,6 +1550,38 @@ class WPZOOM_Blocks_Portfolio {
 	}
 
 	/**
+	 * The iframe in an embed code, and nothing else: no scripts, no event handlers, no other HTML.
+	 *
+	 * @param  mixed  $html Embed code from a video service.
+	 * @return string
+	 */
+	private static function embed_iframe( $html ) {
+		if ( ! is_string( $html ) || ! preg_match( '/<iframe\s[^>]*>/i', $html, $iframe ) ) {
+			return '';
+		}
+
+		$iframe = wp_kses(
+			$iframe[0] . '</iframe>', // without the closing tag wp_kses() may drop it
+			array(
+				'iframe' => array(
+					'src'             => true,
+					'width'           => true,
+					'height'          => true,
+					'title'           => true,
+					'frameborder'     => true,
+					'allow'           => true,
+					'allowfullscreen' => true,
+					'referrerpolicy'  => true,
+					'loading'         => true,
+				),
+			),
+			array( 'http', 'https' )
+		);
+
+		return false === stripos( $iframe, ' src=' ) ? '' : $iframe;
+	}
+
+	/**
 	 * Returns an HTML embed code for a given video URL.
 	 *
 	 * @access public
@@ -1580,14 +1612,15 @@ class WPZOOM_Blocks_Portfolio {
 			}
 			// Otherwise it is a url from an external service...
 			else {
-				// Try to get the video data for the given url
-				$data = _wp_oembed_get_object()->get_data( $url );
+				// Try to get the video data for the given url. Only from the services WordPress knows: the answer is HTML,
+				// and with discovery any website could send it.
+				$data = _wp_oembed_get_object()->get_data( $url, array( 'discover' => false ) );
 
 				// As long as we got back valid data...
 				if ( false !== $data && isset( $data->provider_name ) ) {
 					// Determine the service the video is from and the html embed code
 					$service = strtolower( trim( $data->provider_name ) );
-					$html = isset( $data->html ) ? $data->html : '';
+					$html = isset( $data->html ) ? self::embed_iframe( $data->html ) : '';
 
 					// As long as there is an embed code...
 					if ( ! empty( $html ) ) {
