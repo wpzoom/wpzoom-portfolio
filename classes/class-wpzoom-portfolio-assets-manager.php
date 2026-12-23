@@ -186,6 +186,24 @@ if ( ! class_exists( 'WPZOOM_Portfolio_Assets_Manager' ) ) {
 		}
 
 		/**
+		 * Get a font name that is safe to use in the Google Fonts URL.
+		 *
+		 * Block attributes can be set to anything by whoever edits the post. A name with other characters than
+		 * letters, numbers, spaces and dashes is not a Google font, so it is dropped and not cleaned.
+		 *
+		 * @since  1.5.1
+		 * @param  mixed  $font_family The font name from the block attributes.
+		 * @return string The font name, or an empty string if it is not valid.
+		 */
+		public static function sanitize_font_family( $font_family ) {
+			if ( ! is_string( $font_family ) || ! preg_match( '/\A[a-z0-9][a-z0-9 -]*\z/i', $font_family ) ) {
+				return '';
+			}
+
+			return $font_family;
+		}
+
+		/**
 		 * Load google fonts for the block
 		 *
 		 * @since  1.3.2
@@ -208,14 +226,12 @@ if ( ! class_exists( 'WPZOOM_Portfolio_Assets_Manager' ) ) {
 					if( isset( $block['attrs']['fontFamily'] ) && 'Default' != $block['attrs']['fontFamily'] ) {
 						$wp_google_fonts[] = $block['attrs']['fontFamily'];
 					}
-					if( isset( $block['attrs']['filterFontFamily'] ) && 'Default' != $block['attrs']['filterFontFamily'] ) {
-						$google_fonts[] = $block['attrs']['filterFontFamily'];
-					}
-					if( isset( $block['attrs']['postTitleFontFamily'] ) && 'Default' != $block['attrs']['postTitleFontFamily'] ) {
-						$google_fonts[] = $block['attrs']['postTitleFontFamily'];
-					}
-					if( isset( $block['attrs']['btnFontFamily'] ) && 'Default' != $block['attrs']['btnFontFamily'] ) {
-						$google_fonts[] = $block['attrs']['btnFontFamily'];
+					foreach ( array( 'filterFontFamily', 'postTitleFontFamily', 'btnFontFamily' ) as $attribute ) {
+						$google_font = self::sanitize_font_family( isset( $block['attrs'][ $attribute ] ) ? $block['attrs'][ $attribute ] : '' );
+
+						if ( '' !== $google_font && 'Default' !== $google_font ) {
+							$google_fonts[] = $google_font;
+						}
 					}
 				}
 
