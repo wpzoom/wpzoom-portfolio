@@ -130,6 +130,23 @@ if ( ! class_exists( 'WPTT_WebFont_Loader' ) ) {
 		const REBUILD_LOCK_TIMEOUT = 300; // 5 minutes.
 
 		/**
+		 * How long after its last sign of life a rebuild still counts as running. The lock is
+		 * refreshed before each font file, and one download takes 15 seconds at most.
+		 *
+		 * @access protected
+		 * @var int
+		 */
+		const REBUILD_ACTIVE_TIMEOUT = 30;
+
+		/**
+		 * Whether this request holds the rebuild lock.
+		 *
+		 * @access protected
+		 * @var bool
+		 */
+		protected $has_rebuild_lock = false;
+
+		/**
 		 * Constructor.
 		 *
 		 * Get a new instance of the object for a new URL.
@@ -175,6 +192,8 @@ if ( ! class_exists( 'WPTT_WebFont_Loader' ) ) {
 					// next visitor as soon as the lock went stale.
 					$this->throttle_rebuild();
 
+					$this->has_rebuild_lock = true;
+
 					$file_path = $this->write_stylesheet();
 
 					// Success: forget the back-off so the next change to the fonts is
@@ -201,6 +220,12 @@ if ( ! class_exists( 'WPTT_WebFont_Loader' ) ) {
 			// could otherwise keep the remote URL long after the local file is ready. The file is
 			// still empty, so the extra argument keeps caches from storing that as the final URL.
 			if ( $this->rebuild_is_running() ) {
+
+				// The page has no fonts yet, so ask page caches not to store it.
+				if ( ! defined( 'DONOTCACHEPAGE' ) ) {
+					define( 'DONOTCACHEPAGE', true ); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals
+				}
+
 				return add_query_arg( 'rebuilding', '1', $this->get_local_stylesheet_url() );
 			}
 
@@ -427,6 +452,7 @@ if ( ! class_exists( 'WPTT_WebFont_Loader' ) ) {
 					// Download file to temporary location. download_url() defaults to a
 					// 300 second timeout, which would pin a PHP worker for minutes per
 					// font file if fonts.gstatic.com is unreachable.
+					$this->refresh_rebuild_lock();
 					$tmp_path = download_url( $url, 15 );
 
 					// Make sure there were no errors.
@@ -726,7 +752,20 @@ if ( ! class_exists( 'WPTT_WebFont_Loader' ) ) {
 		protected function rebuild_is_running() {
 			$locked_at = (int) get_site_option( $this->get_lock_key(), 0 );
 
-			return $locked_at && ( time() - $locked_at ) < self::REBUILD_LOCK_TIMEOUT;
+			return $locked_at && ( time() - $locked_at ) < self::REBUILD_ACTIVE_TIMEOUT;
+		}
+
+		/**
+		 * Show the other requests that this rebuild is still running. One that was killed, e.g.
+		 * by the time limit, stops doing so and they get the remote URL again.
+		 *
+		 * @access protected
+		 * @return void
+		 */
+		protected function refresh_rebuild_lock() {
+			if ( $this->has_rebuild_lock ) {
+				update_site_option( $this->get_lock_key(), time() );
+			}
 		}
 
 		/**
@@ -736,6 +775,7 @@ if ( ! class_exists( 'WPTT_WebFont_Loader' ) ) {
 		 * @return void
 		 */
 		protected function release_rebuild_lock() {
+			$this->has_rebuild_lock = false;
 			delete_site_option( $this->get_lock_key() );
 		}
 
