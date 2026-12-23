@@ -166,8 +166,7 @@ if ( ! class_exists( 'WPTT_WebFont_Loader' ) ) {
 			if ( $this->local_file_exists() || $is_empty ) {
 
 				// Only attempt a rebuild if a recent one didn't already fail, and if no
-				// other request is rebuilding this stylesheet right now. Both guards fall
-				// through to the remote URL below, which is a working stylesheet.
+				// other request is rebuilding this stylesheet right now.
 				if ( ! $this->rebuild_is_throttled() && $this->create_rebuild_lock() ) {
 
 					// Record the attempt *before* making it. A rebuild that dies half-way
@@ -194,7 +193,9 @@ if ( ! class_exists( 'WPTT_WebFont_Loader' ) ) {
 			}
 
 			// If a usable local file exists, return its URL, with a fallback to the remote URL.
-			return ( file_exists( $local_path ) && filesize( $local_path ) > 0 )
+			// While another request is rebuilding it, return the local URL too: a page cache
+			// could otherwise keep the remote URL long after the local file is ready.
+			return ( ( file_exists( $local_path ) && filesize( $local_path ) > 0 ) || $this->rebuild_is_running() )
 				? $this->get_local_stylesheet_url()
 				: $this->remote_url;
 		}
@@ -706,6 +707,18 @@ if ( ! class_exists( 'WPTT_WebFont_Loader' ) ) {
 			update_site_option( $key, $now );
 
 			return true;
+		}
+
+		/**
+		 * Whether another request is rebuilding this stylesheet right now.
+		 *
+		 * @access protected
+		 * @return bool
+		 */
+		protected function rebuild_is_running() {
+			$locked_at = (int) get_site_option( $this->get_lock_key(), 0 );
+
+			return $locked_at && ( time() - $locked_at ) < self::REBUILD_LOCK_TIMEOUT;
 		}
 
 		/**
