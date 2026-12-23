@@ -192,12 +192,20 @@ if ( ! class_exists( 'WPTT_WebFont_Loader' ) ) {
 				}
 			}
 
-			// If a usable local file exists, return its URL, with a fallback to the remote URL.
+			// If a usable local file exists, return its URL.
+			if ( file_exists( $local_path ) && filesize( $local_path ) > 0 ) {
+				return $this->get_local_stylesheet_url();
+			}
+
 			// While another request is rebuilding it, return the local URL too: a page cache
-			// could otherwise keep the remote URL long after the local file is ready.
-			return ( ( file_exists( $local_path ) && filesize( $local_path ) > 0 ) || $this->rebuild_is_running() )
-				? $this->get_local_stylesheet_url()
-				: $this->remote_url;
+			// could otherwise keep the remote URL long after the local file is ready. The file is
+			// still empty, so the extra argument keeps caches from storing that as the final URL.
+			if ( $this->rebuild_is_running() ) {
+				return add_query_arg( 'rebuilding', '1', $this->get_local_stylesheet_url() );
+			}
+
+			// Fallback to the remote URL.
+			return $this->remote_url;
 		}
 
 		/**
