@@ -50,6 +50,7 @@ if ( ! class_exists( 'WPZOOM_Portfolio_Assets_Manager' ) ) {
 
 			add_action( 'enqueue_block_assets', array( $this, 'enqueue_frontend_styles' ) );
 			add_action( 'enqueue_block_assets', array( $this, 'enqueue_google_fonts' ) );
+			add_action( 'init', array( $this, 'clean_fonts_folder' ) );
 
 			// Blocks in patterns, templates and widgets, which are not in the content of the page.
 			add_filter( 'render_block_wpzoom-blocks/portfolio', array( $this, 'enqueue_for_rendered_block' ) );
@@ -183,6 +184,56 @@ if ( ! class_exists( 'WPZOOM_Portfolio_Assets_Manager' ) ) {
 				}
 			}
 			return false;
+		}
+
+		/**
+		 * Remove files that are not fonts or stylesheets from the local fonts folder, once.
+		 *
+		 * Versions up to 1.5.0 could save any type of file there, always in the folder itself or one level down.
+		 *
+		 * @since  1.5.1
+		 * @return void
+		 */
+		public function clean_fonts_folder() {
+			if ( get_site_option( 'wpzoom_portfolio_fonts_cleaned' ) ) {
+				return;
+			}
+
+			// The same folder as in WPTT_WebFont_Loader.
+			$folder = untrailingslashit( apply_filters( 'wptt_get_local_fonts_base_path', WP_CONTENT_DIR ) );
+			$name   = apply_filters( 'wptt_get_local_fonts_subfolder_name', 'fonts' );
+			$done   = true;
+
+			// Without a folder of their own the fonts are among other files, which must not be removed.
+			if ( $name && is_dir( $folder . '/' . $name ) ) {
+				$folder  = $folder . '/' . $name;
+				$folders = array( $folder );
+
+				foreach ( array_diff( (array) scandir( $folder ), array( '.', '..' ) ) as $entry ) {
+					if ( is_dir( $folder . '/' . $entry ) && ! is_link( $folder . '/' . $entry ) ) {
+						$folders[] = $folder . '/' . $entry;
+					}
+				}
+
+				foreach ( $folders as $path ) {
+					foreach ( array_diff( (array) scandir( $path ), array( '.', '..' ) ) as $entry ) {
+						$file = $path . '/' . $entry;
+
+						// Some servers run a file like name.php.woff2 as PHP.
+						$is_safe = preg_match( '/\.(css|woff2?|ttf|otf|eot)\z/i', $entry ) && ! preg_match( '/\.ph[a-z0-9]*\./i', $entry );
+
+						if ( ! $is_safe && is_file( $file ) ) {
+							wp_delete_file( $file );
+							clearstatcache( true, $file );
+							$done = $done && ! file_exists( $file );
+						}
+					}
+				}
+			}
+
+			if ( $done ) {
+				update_site_option( 'wpzoom_portfolio_fonts_cleaned', 1 );
+			}
 		}
 
 		/**
