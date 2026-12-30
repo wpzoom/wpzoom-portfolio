@@ -211,22 +211,20 @@ if ( ! class_exists( 'WPTT_WebFont_Loader' ) ) {
 				}
 			}
 
+			// Checked before the file: a rebuild that ends in between has the file ready by then.
+			$is_running = $this->rebuild_is_running();
+
+			clearstatcache( true, $local_path );
+
 			// If a usable local file exists, return its URL.
 			if ( file_exists( $local_path ) && filesize( $local_path ) > 0 ) {
 				return $this->get_local_stylesheet_url();
 			}
 
-			// While another request is rebuilding it, return the local URL too: a page cache
-			// could otherwise keep the remote URL long after the local file is ready. The file is
-			// still empty, so the extra argument keeps caches from storing that as the final URL.
-			if ( $this->rebuild_is_running() ) {
-
-				// The page has no fonts yet, so ask page caches not to store it.
-				if ( ! defined( 'DONOTCACHEPAGE' ) ) {
-					define( 'DONOTCACHEPAGE', true ); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals
-				}
-
-				return add_query_arg( 'rebuilding', '1', $this->get_local_stylesheet_url() );
+			// While another request is rebuilding it, ask page caches not to store this page: they
+			// could otherwise keep the remote URL long after the local file is ready.
+			if ( $is_running && ! defined( 'DONOTCACHEPAGE' ) ) {
+				define( 'DONOTCACHEPAGE', true ); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals
 			}
 
 			// Fallback to the remote URL.
@@ -757,7 +755,7 @@ if ( ! class_exists( 'WPTT_WebFont_Loader' ) ) {
 
 		/**
 		 * Show the other requests that this rebuild is still running. One that was killed, e.g.
-		 * by the time limit, stops doing so and they get the remote URL again.
+		 * by the time limit, stops doing so and their pages can be cached again.
 		 *
 		 * @access protected
 		 * @return void
